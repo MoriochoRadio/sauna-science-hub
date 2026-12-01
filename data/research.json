@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -164,6 +164,33 @@
       "is_clinical": true,
       "categories": [
         "대사·체중"
+      ]
+    },
+    {
+      "pmid": "43110188",
+      "title": "Warm and cold: Thermal contrast therapy, interoceptive regulation, and relief-based reward.",
+      "title_ko": "",
+      "abstract": "Thermal contrast therapy deliberately alternates heat and cold exposure, as in sauna bathing followed by cold-water immersion. Although heat and cold have each been studied in relation to cardiovascular function, autonomic and respiratory responses, stress physiology, pain, and recovery, less attention has been given to how the order and transition between exposures may shape physiological responses, perception, and repeated engagement. It distinguishes established responses to heat and cold, direct but heterogeneous evidence from contrast protocols, and more provisional hypotheses concerning interoception and relief-based reward. The review treats heat-cold alternation as a sequence of perturbation, carryover, superimposition, and resolution. Because sensory, cardiovascular, thermal, and endocrine responses unfold on different time scales, each new phase may begin before the effects of the preceding phase have resolved. At the experiential level, repeated termination of demanding phases may generate relief even while physiological activation persists. Prediction, controllability, and relief-based reward are therefore considered as candidate processes through which transient aversive exposure may become tolerable and, in some settings, reinforcing. The framework separates established evidence on heat and cold exposure from the more provisional claim that structured alternation has distinctive regulatory and hedonic effects. Thermal contrast therapy is presented as a bodily practice in which repeated movement between challenge, physiological carryover, and resolution may shape affective valuation, tolerance of discomfort, and repeated engagement.",
+      "abstract_ko": "",
+      "journal": "Physiology & behavior",
+      "year": "2026",
+      "volume": "",
+      "issue": "",
+      "pages": "115571",
+      "authors": [
+        "Ruchkin Vladislav",
+        "Koposov Roman A"
+      ],
+      "doi": "10.1016/j.physbeh.2026.115571",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43110188/",
+      "evidence": "리뷰",
+      "is_clinical": false,
+      "categories": [
+        "심혈관",
+        "호흡기",
+        "회복·운동",
+        "정신건강",
+        "통증·염증"
       ]
     },
     {
@@ -449,7 +476,7 @@
       "year": "2026",
       "volume": "36",
       "issue": "14",
-      "pages": "10497323261462404",
+      "pages": "1596-1612",
       "authors": [
         "Magatova Nina",
         "Hunt David Francis",
@@ -2389,34 +2416,6 @@
       "evidence": "리뷰",
       "is_clinical": false,
       "categories": [
-        "회복·운동"
-      ]
-    },
-    {
-      "pmid": "37979477",
-      "title": "The reliability of a portable steam sauna pod for the whole-body passive heating of humans.",
-      "title_ko": "인간의 전신 수동 가열을 위한 휴대용 스팀 사우나 포드의 신뢰성.",
-      "abstract": "INTRODUCTION: Passive heating is receiving increasing attention within human performance and health contexts. A low-cost, portable steam sauna pod may offer an additional tool for those seeking to manipulate physiological (cardiovascular, thermoregulatory and sudomotor) and perceptual responses for improving sporting or health profiles. This study aimed to 1) report the different levels of heat stress and determine the pods' inter-unit reliability, and 2) quantify the reliability of physiological and perceptual responses to passive heating. METHOD: In part 1, five pods were assessed for temperature and relative humidity (RH) every 5 min across 70 min of heating for each of the 9 settings. In part 2, twelve males (age: 24 ± 4 years) completed two 60 min trials of passive heating (3 × 20 min at 44 °C/99% RH, separated by 1 week). Heart rate (HR), rectal (Trectal) and tympanic temperature (Ttympanic) were recorded every 5 min, thermal comfort (Tcomfort) and sensation (Tsensation) every 10 min, mean arterial pressure (MAP) at each break period and sweat rate (SR) after exiting the pod. RESULTS: In part 1, setting 9 provided the highest temperature (44.3 ± 0.2 °C) and longest time RH remained stable at 99% (51±7 min). Inter-unit reliability data demonstrated agreement between pods for settings 5-9 (intra-class correlation [ICC] >0.9), but not for settings 1-4 (ICC <0.9). In part 2, between-visits, high correlations, and low typical error of measurement (TEM) and coefficient of variation (CV) were found for Trectal, HR, MAP, SR, and Tcomfort, but not for Ttympanic or Tsensation. A peak Trectal of 38.09 ± 0.30 °C, HR of 124 ± 15 b min-1 and a sweat loss of 0.73 ± 0.33 L were reported. No between-visit differences (p > 0.05) were observed for Trectal, Ttympanic, Tsensation or Tcomfort, however HR (+3 b.min-1) and MAP (+4 mmHg) were greater in visit 1 vs. 2 (p < 0.05). CONCLUSION: Portable steam sauna pods generate reliable heat stress between-units. The highest setting (44 °C/99% RH) also provides reliable but modest adjustments in physiological and perceptual responses.",
-      "abstract_ko": "소개: 수동 난방은 인간의 활동과 건강 측면에서 점점 더 많은 관심을 받고 있습니다. 저렴한 휴대용 스팀 사우나 포드는 스포츠 또는 건강 프로필을 개선하기 위해 생리학적(심혈관, 체온 조절 및 발한 운동) 및 지각 반응을 조작하려는 사람들을 위한 추가 도구를 제공할 수 있습니다. 이 연구의 목적은 1) 다양한 수준의 열 스트레스를 보고하고 포드의 장치 간 신뢰성을 결정하며, 2) 수동 가열에 대한 생리적 및 지각적 반응의 신뢰성을 정량화하는 것입니다. 방법: 1부에서는 9개 설정 각각에 대해 70분 동안 가열하는 동안 5분마다 5개 포드의 온도 및 상대 습도(RH)를 평가했습니다. 2부에서는 12명의 남성(연령: 24 ± 4세)이 60분 동안 수동 가열 시험을 두 번 완료했습니다(44°C/99% RH에서 3×20분, 1주 간격). 심박수(HR), 직장(Tectal) 및 고막 온도(Ttympanic)는 5분마다 기록되었고, 열적 편안함(Tcomfort) 및 감각(Tsensation)은 10분마다 기록되었으며, 각 휴식 시간의 평균 동맥압(MAP) 및 포드에서 나온 후 땀률(SR)이 기록되었습니다. 결과: 파트 1에서 설정 9는 가장 높은 온도(44.3 ± 0.2 °C)를 제공했으며 RH가 99%(51 ± 7분)로 안정적으로 유지되는 가장 긴 시간을 제공했습니다. 단위 간 신뢰성 데이터는 설정 5-9(클래스 내 상관관계[ICC] >0.9)에 대해 포드 간의 일치를 입증했지만 설정 1-4(ICC <0.9)에 대해서는 일치하지 않았습니다. 2부에서는 Tlectal, HR, MAP, SR 및 Tcomfort에 대해 방문 간, 높은 상관 관계, 낮은 일반 측정 오류(TEM) 및 변동 계수(CV)가 발견되었지만 Ttympanic 또는 Tsensation에 대해서는 발견되지 않았습니다. 38.09 ± 0.30 °C의 피크 Tretal, 124 ± 15 b min-1의 HR 및 0.73 ± 0.33 L의 땀 손실이 보고되었습니다. Tectal, Ttympanic, Tsensation 또는 Tcomfort에 대해서는 방문 간 차이(p > 0.05)가 관찰되지 않았지만 HR(+3 b.min-1) 및 MAP(+4 mmHg)는 방문 1과 방문 2에서 더 컸습니다(p < 0.05). 결론: 휴대용 스팀 사우나 포드는 장치 간에 안정적인 열 스트레스를 생성합니다. 가장 높은 설정(44°C/99% RH)은 생리적, 지각적 반응에서 안정적이지만 적당한 조정을 제공합니다.",
-      "journal": "Journal of thermal biology",
-      "year": "2023",
-      "volume": "118",
-      "issue": "",
-      "pages": "103743",
-      "authors": [
-        "Willmott A G B",
-        "James C A",
-        "Hayes M",
-        "Maxwell N S",
-        "Roberts J",
-        "Gibson O R"
-      ],
-      "doi": "10.1016/j.jtherbio.2023.103743",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/37979477/",
-      "evidence": "원저(유형 미표기)",
-      "is_clinical": false,
-      "categories": [
-        "심혈관",
         "회복·운동"
       ]
     }
