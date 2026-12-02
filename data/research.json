@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -168,13 +168,13 @@
     },
     {
       "pmid": "43110188",
-      "title": "Warm and cold: Thermal contrast therapy, interoceptive regulation, and relief-based reward.",
+      "title": "Warm and cold: thermal contrast therapy, interoceptive regulation, and relief-based reward.",
       "title_ko": "",
-      "abstract": "Thermal contrast therapy deliberately alternates heat and cold exposure, as in sauna bathing followed by cold-water immersion. Although heat and cold have each been studied in relation to cardiovascular function, autonomic and respiratory responses, stress physiology, pain, and recovery, less attention has been given to how the order and transition between exposures may shape physiological responses, perception, and repeated engagement. It distinguishes established responses to heat and cold, direct but heterogeneous evidence from contrast protocols, and more provisional hypotheses concerning interoception and relief-based reward. The review treats heat-cold alternation as a sequence of perturbation, carryover, superimposition, and resolution. Because sensory, cardiovascular, thermal, and endocrine responses unfold on different time scales, each new phase may begin before the effects of the preceding phase have resolved. At the experiential level, repeated termination of demanding phases may generate relief even while physiological activation persists. Prediction, controllability, and relief-based reward are therefore considered as candidate processes through which transient aversive exposure may become tolerable and, in some settings, reinforcing. The framework separates established evidence on heat and cold exposure from the more provisional claim that structured alternation has distinctive regulatory and hedonic effects. Thermal contrast therapy is presented as a bodily practice in which repeated movement between challenge, physiological carryover, and resolution may shape affective valuation, tolerance of discomfort, and repeated engagement.",
+      "abstract": "Thermal contrast therapy deliberately alternates heat and cold exposure, as in sauna bathing followed by cold-water immersion. Although heat and cold have each been studied in relation to cardiovascular function, autonomic and respiratory responses, stress physiology, pain, and recovery, less attention has been given to how the order and transition between exposures may shape physiological responses, perception, and repeated engagement. This review distinguishes established responses to heat and cold, direct but heterogeneous evidence from contrast protocols, and more provisional hypotheses concerning interoception and relief-based reward. The review treats heat-cold alternation as a sequence of perturbation, carryover, superimposition, and resolution. Because sensory, cardiovascular, thermal, and endocrine responses unfold on different time scales, each new phase may begin before the effects of the preceding phase have resolved. At the experiential level, repeated termination of demanding phases may generate relief even while physiological activation persists. Prediction, controllability, and relief-based reward are therefore considered as candidate processes through which transient aversive exposure may become tolerable and, in some settings, reinforcing. The framework separates established evidence on heat and cold exposure from the more provisional claim that structured alternation has distinctive regulatory and hedonic effects. Thermal contrast therapy is presented as a bodily practice in which repeated movement between challenge, physiological carryover, and resolution may shape affective valuation, tolerance of discomfort, and repeated engagement.",
       "abstract_ko": "",
       "journal": "Physiology & behavior",
       "year": "2026",
-      "volume": "",
+      "volume": "319",
       "issue": "",
       "pages": "115571",
       "authors": [
