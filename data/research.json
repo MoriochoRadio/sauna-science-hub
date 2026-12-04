@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -169,9 +169,9 @@
     {
       "pmid": "43110188",
       "title": "Warm and cold: thermal contrast therapy, interoceptive regulation, and relief-based reward.",
-      "title_ko": "",
+      "title_ko": "따뜻함과 차가움: 열 대조 요법, 인터셉터 조절, 완화 기반 보상.",
       "abstract": "Thermal contrast therapy deliberately alternates heat and cold exposure, as in sauna bathing followed by cold-water immersion. Although heat and cold have each been studied in relation to cardiovascular function, autonomic and respiratory responses, stress physiology, pain, and recovery, less attention has been given to how the order and transition between exposures may shape physiological responses, perception, and repeated engagement. This review distinguishes established responses to heat and cold, direct but heterogeneous evidence from contrast protocols, and more provisional hypotheses concerning interoception and relief-based reward. The review treats heat-cold alternation as a sequence of perturbation, carryover, superimposition, and resolution. Because sensory, cardiovascular, thermal, and endocrine responses unfold on different time scales, each new phase may begin before the effects of the preceding phase have resolved. At the experiential level, repeated termination of demanding phases may generate relief even while physiological activation persists. Prediction, controllability, and relief-based reward are therefore considered as candidate processes through which transient aversive exposure may become tolerable and, in some settings, reinforcing. The framework separates established evidence on heat and cold exposure from the more provisional claim that structured alternation has distinctive regulatory and hedonic effects. Thermal contrast therapy is presented as a bodily practice in which repeated movement between challenge, physiological carryover, and resolution may shape affective valuation, tolerance of discomfort, and repeated engagement.",
-      "abstract_ko": "",
+      "abstract_ko": "온열 조영 요법은 사우나 목욕 후 찬물에 담그는 것과 같이 의도적으로 열 노출과 냉 노출을 번갈아 사용합니다. 더위와 추위는 각각 심혈관 기능, 자율신경계 및 호흡 반응, 스트레스 생리학, 통증 및 회복과 관련하여 연구되었지만, 노출 사이의 순서와 전환이 어떻게 생리적 반응, 인식 및 반복적인 참여를 형성할 수 있는지에 대해서는 관심이 덜 쏠렸습니다. 이 검토는 더위와 추위에 대한 확립된 반응, 직접적이지만 대조 프로토콜과의 이질적인 증거, 상호 수용 및 완화 기반 보상에 관한 보다 잠정적인 가설을 구별합니다. 검토에서는 열-냉각 교대를 교란, 이월, 중첩 및 해결의 순서로 처리합니다. 감각, 심혈관, 열 및 내분비 반응은 서로 다른 시간 규모로 전개되기 때문에 각각의 새로운 단계는 이전 단계의 효과가 해결되기 전에 시작될 수 있습니다. 경험적 수준에서, 힘든 단계를 반복적으로 종료하면 생리적 활성화가 지속되는 동안에도 안도감을 얻을 수 있습니다. 따라서 예측, 제어 가능성 및 구호 기반 보상은 일시적인 혐오 노출이 허용될 수 있고 일부 설정에서는 강화될 수 있는 후보 프로세스로 간주됩니다. 프레임워크는 구조적 교대가 독특한 규제 및 쾌락 효과를 갖는다는 잠정적 주장과 열 및 추위 노출에 대한 확립된 증거를 분리합니다. 열 대조 요법은 도전, 생리학적 이월 및 해결 사이의 반복적인 움직임이 정서적 평가, 불편함에 대한 내성 및 반복적인 참여를 형성할 수 있는 신체 실습으로 제시됩니다.",
       "journal": "Physiology & behavior",
       "year": "2026",
       "volume": "319",
