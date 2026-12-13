@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -191,6 +191,36 @@
         "회복·운동",
         "정신건강",
         "통증·염증"
+      ]
+    },
+    {
+      "pmid": "43179693",
+      "title": "Long-term occupational heat exposure is associated with selective physiological responses to repeated sauna exposure.",
+      "title_ko": "",
+      "abstract": "Long-term occupational heat exposure provides an opportunity to investigate physiological responses associated with habitual heat exposure. However, its relationship with acute responses to repeated sauna heat remains poorly understood. This study compared 42 adults with long-term occupational sauna heat exposure (7.8 ± 2.7 years) and 42 controls without occupational heat exposure. The groups were comparable in age, sex, anthropometric characteristics, habitual physical activity, and aerobic fitness. Participants completed three standardized dry-sauna bouts (10, 15, and 15 min), separated by 10-min seated recovery periods. Cardiovascular, autonomic, respiratory, thermophysiological, perceptual, and mood responses were assessed. Linear mixed-effects models examined group × time interactions, while multivariable regression identified factors independently associated with acute physiological responses. Occupationally heat-exposed participants demonstrated a greater heart-rate response (group × time β = 18.19 beats·min-1; 95% CI 11.04-25.35; FDR-adjusted P < 0.001) and a higher Physiological Strain Index (6.93 ± 1.31 vs. 6.05 ± 1.18; Hedges' g = 0.70; 95% CI 0.26-1.14; FDR-adjusted P = 0.047). They also reported lower perceived heat intensity, greater perceived sweating, and earlier onset of perceived sweating. No statistically significant between-group differences in acute blood-pressure, heart-rate variability, respiratory, oxygen-saturation, tympanic-temperature, or mood responses were detected after correction for multiple comparisons. In multivariable analyses, occupational heat exposure remained independently associated with heart-rate response and physiological strain, whereas baseline physiological measures were important correlates of other acute responses. Aerobic fitness, perceived stress, and well-being showed no significant independent associations with the examined physiological responses. These findings suggest that long-term occupational heat exposure is associated with selective cardiovascular and perceptual differences during repeated sauna heat stress, rather than generalized alterations across physiological systems. The observational design does not establish whether these differences reflect heat acclimation or other occupational and individual characteristics.",
+      "abstract_ko": "",
+      "journal": "Journal of thermal biology",
+      "year": "2026",
+      "volume": "143",
+      "issue": "",
+      "pages": "104632",
+      "authors": [
+        "Skurvydas Albertas",
+        "Dadeliene Ruta",
+        "Aukstikalnis Tomas",
+        "Istomina Natalja",
+        "Strazdaite Emilija",
+        "Predkeliene Agne"
+      ],
+      "doi": "10.1016/j.jtherbio.2026.104632",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43179693/",
+      "evidence": "원저(유형 미표기)",
+      "is_clinical": false,
+      "categories": [
+        "심혈관",
+        "호흡기",
+        "회복·운동",
+        "정신건강"
       ]
     },
     {
@@ -2397,32 +2427,6 @@
       "categories": [
         "인지·뇌",
         "회복·운동"
-      ]
-    },
-    {
-      "pmid": "38011189",
-      "title": "A study on neural changes induced by sauna bathing: Neural basis of the \"totonou\" state.",
-      "title_ko": "사우나 목욕에 의한 신경 변화에 관한 연구: \"토토누\" 상태의 신경 기반.",
-      "abstract": "Saunas are becoming increasingly popular worldwide, being an activity that promotes relaxation and health. Intense feelings of happiness have been reported shortly after enjoying a hot sauna and cold water, what is known in Japan as the \"totonou\" state. However, no research has investigated what occurs in the brain during the \"totonou\" state. In the present study, participants underwent a sauna phase, consisting of three sets of alternating hot sauna, cold water, and rest. We elucidated changes in brain activity and mood in the \"totonou\" state by measuring and comparing brain activity and emotional scales before and after the sauna phase and during the rest phase in each set. We found significant increases in theta and alpha power during rest and after the sauna phase compared to before the sauna phase. Moreover, in an auditory oddball task, the p300 amplitude decreased significantly and MMN amplitude increased significantly after the sauna phase. The increase in MMN indicates higher activation of the pre-attentional auditory process, leading to a decrease in attention-related brain activity P300. Hence, the brain reaches in a more efficient state. Further, the response time in behavioral tasks decreased significantly. In addition, the participants' subjective responses to the questionnaire showed significant changes in physical relaxation and other indicators after being in the sauna. Finally, we developed an artificial intelligence classifier, obtaining an average accuracy of brain state classification of 88.34%. The results have potential for future application.",
-      "abstract_ko": "사우나는 휴식과 건강을 촉진하는 활동으로 전 세계적으로 점점 인기를 얻고 있습니다. 뜨거운 사우나와 찬물을 즐긴 직후에 강렬한 행복감을 느끼는 것으로 보고되었는데, 이는 일본에서 \"토토노우\" 상태로 알려져 있습니다. 그러나 \"토토누\" 상태에서 뇌에서 어떤 일이 일어나는지 조사한 연구는 없습니다. 본 연구에서 참가자들은 뜨거운 사우나, 냉수, 휴식의 세 세트가 번갈아 나타나는 사우나 단계를 거쳤습니다. 각 세트의 사우나 단계 전후와 휴식 단계의 뇌 활동과 감정 척도를 측정하고 비교함으로써 '토토누' 상태의 뇌 활동과 기분의 변화를 규명했습니다. 우리는 휴식 중과 사우나 단계 전과 비교하여 사우나 단계 후에 세타파워와 알파파워가 크게 증가하는 것을 발견했습니다. 또한, 청각 괴짜 과제에서 p300 진폭은 사우나 단계 후에 크게 감소했고 MMN 진폭은 크게 증가했습니다. MMN의 증가는 주의력 전 청각 과정의 더 높은 활성화를 나타내며 주의력 관련 뇌 활동 P300의 감소로 이어집니다. 따라서 뇌는 더 효율적인 상태에 도달합니다. 또한 행동 작업의 응답 시간이 크게 감소했습니다. 또한, 설문조사에 대한 참가자의 주관적 응답에서는 사우나 이용 후 신체적 이완 및 기타 지표에 유의미한 변화가 나타났습니다. 마지막으로 인공지능 분류기를 개발하여 평균 88.34%의 뇌 상태 분류 정확도를 얻었습니다. 결과는 향후 적용 가능성이 있습니다.",
-      "journal": "PloS one",
-      "year": "2023",
-      "volume": "18",
-      "issue": "11",
-      "pages": "e0294137",
-      "authors": [
-        "Chang Ming",
-        "Ibaraki Takuya",
-        "Naruse Yasushi",
-        "Imamura Yasuhiko"
-      ],
-      "doi": "10.1371/journal.pone.0294137",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/38011189/",
-      "evidence": "원저(유형 미표기)",
-      "is_clinical": false,
-      "categories": [
-        "인지·뇌",
-        "정신건강"
       ]
     }
   ]
