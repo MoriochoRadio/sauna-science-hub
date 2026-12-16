@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Sauna Science Hub — 빌드 타임 정적 사이트 생성기 (v2).
+Sauna Science Hub — 빌드 타임 정적 사이트 생성기 (v3).
 
 data/research.json 을 읽어 index.html 을 생성한다.
-- 한국어/영문 토글, 정렬(최신/근거/임상), 근거 등급 필터, 실시간 카운트
-- About(방법론) 패널, 상위 근거 하이라이트, 다크모드
-- 브라우저 측 파싱 없이 완성된 정적 HTML 출력.
+- 근거 등급표(상단 안내판)와 등급 상자 — 제목보다 먼저 등급이 읽히게
+- 검색·주제·연구 설계 필터, 정렬(최신/근거/임상), 공유 URL(q·cat·grp·sort)
+- 한국어/원문 토글, 라이트/다크(시스템 설정 기본) — localStorage 키 ssh-lang·ssh-theme
+- 브라우저 측 데이터 파싱 없이 완성된 정적 HTML 출력. 외부 의존성 없음(웹폰트만 Google Fonts).
 """
 import json
 import html
@@ -15,17 +16,18 @@ from datetime import date
 
 DATA = "data/research.json"
 OUT = "index.html"
+REPO_URL = "https://github.com/MoriochoRadio/sauna-science-hub"
 
 CATEGORY_META = OrderedDict([
-    ("심혈관", ("#c2410c", "심혈관 건강")),
-    ("사망률·수명", ("#b45309", "사망률 · 수명")),
-    ("인지·뇌", ("#7c3aed", "인지 · 뇌")),
-    ("대사·체중", ("#0d9488", "대사 · 체중")),
-    ("호흡기", ("#2563eb", "호흡기")),
-    ("회복·운동", ("#db2777", "회복 · 운동")),
-    ("정신건강", ("#16a34a", "정신건강")),
-    ("통증·염증", ("#dc2626", "통증 · 염증")),
-    ("기타", ("#64748b", "기타")),
+    ("심혈관", ("#b3261e", "심혈관 건강")),
+    ("사망률·수명", ("#3f4b5e", "사망률 · 수명")),
+    ("인지·뇌", ("#5a3f99", "인지 · 뇌")),
+    ("대사·체중", ("#855400", "대사 · 체중")),
+    ("호흡기", ("#0a6a93", "호흡기")),
+    ("회복·운동", ("#1d7238", "회복 · 운동")),
+    ("정신건강", ("#9c3570", "정신건강")),
+    ("통증·염증", ("#ac3d12", "통증 · 염증")),
+    ("기타", ("#5c6166", "기타")),
 ])
 
 EVIDENCE_RANK = {
@@ -54,25 +56,24 @@ EVIDENCE_GROUPS = OrderedDict([
     ("증례·논평", ["증례 보고", "사설·논평", "서신"]),
 ])
 
+# 상단 안내판의 등급 설명 (EVIDENCE_RANK 와 같은 기준)
+GRADE_KEY = [
+    ("1", "무작위 대조 시험(RCT) · 메타분석"),
+    ("2", "대조 임상시험 · 체계적 문헌고찰"),
+    ("3", "임상시험 · 코호트 · 환자-대조 연구"),
+    ("4", "리뷰 · 관찰 · 단면 연구"),
+    ("5", "증례 보고 · 논평 · 서신"),
+    ("미상", "등급 미상 — 출판 유형 미표기 · 연구 프로토콜"),
+]
+
 
 def esc(s):
-    return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    """본문·속성 겸용 이스케이프(따옴표 포함 — 제목의 " 가 속성을 끊지 않도록)."""
+    return html.escape(str(s or ""), quote=True)
 
 
-# 주제별 색상 (차분한 톤 — AI 팔레트 지양)
-_CAT_COLORS = {
-    "심혈관": "#9a3b3b",
-    "사망률·수명": "#5b6b8a",
-    "인지·뇌": "#5a7d6b",
-    "대사·체중": "#8a6a2e",
-    "호흡기": "#4f7a86",
-    "회복·운동": "#6b4f86",
-    "정신건강": "#7a6a3a",
-    "통증·염증": "#9a5a3a",
-    "기타": "#6b665c",
-}
 def cat_color(cat):
-    return _CAT_COLORS.get(cat, "#6b665c")
+    return CATEGORY_META.get(cat, CATEGORY_META["기타"])[0]
 
 
 def ev_group(ev):
@@ -80,6 +81,16 @@ def ev_group(ev):
         if ev in lst:
             return g
     return "기타"
+
+
+def grade_of(evidence):
+    """(표시 문자, 순위, 상태) — 상태: solid(출판유형 기준) / est(키워드 추정) / none(등급 미상)"""
+    rank = EVIDENCE_RANK.get(evidence, 5)
+    if evidence in UNRATED:
+        return "–", rank, "none"
+    if evidence.endswith("(추정)"):
+        return str(rank), rank, "est"
+    return str(rank), rank, "solid"
 
 
 def load():
@@ -91,64 +102,87 @@ def load():
         return {"updated": str(date.today()), "count": 0, "articles": []}
 
 
+ICON_EXT = ('<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" '
+            'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ICON_CHEV = ('<svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" '
+             'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def citation(a):
+    """저널 인용 꼬리: 40(10):e1087-e1093"""
+    vol, iss, pages = a.get("volume", ""), a.get("issue", ""), a.get("pages", "")
+    s = vol
+    if iss:
+        s += f"({iss})"
+    if pages:
+        s += (":" if s else "") + pages
+    return s
+
+
 def card(a, idx):
-    cats = a.get("categories", ["기타"])
-    cat_html = "".join(
-        f'<span class="tag" style="--c:{cat_color(c)}">{esc(c)}</span>'
-        for c in cats
+    cats = a.get("categories") or ["기타"]
+    lines_html = "".join(
+        f'<li class="line" style="--c:{cat_color(c)}">{esc(c)}</li>' for c in cats
     )
     authors = a.get("authors", [])
     if authors:
         author_str = ", ".join(authors[:3]) + (f" 외 {len(authors)-3}명" if len(authors) > 3 else "")
     else:
         author_str = "저자 미상"
-    meta_bits = []
-    if a.get("journal"):
-        meta_bits.append(esc(a["journal"]))
-    if a.get("year"):
-        meta_bits.append(esc(a["year"]))
-    meta = " · ".join(meta_bits)
     evidence = a.get("evidence", "기타")
-    rank = EVIDENCE_RANK.get(evidence, 5)
+    mark, rank, state = grade_of(evidence)
     group = ev_group(evidence)
-    rank_txt = "등급 미상" if evidence in UNRATED else f"근거 {rank}급"
-    if evidence.endswith("(추정)"):
-        ev_tip = "PubMed 출판유형 미표기 — 제목·초록 키워드로 추정한 설계(휴리스틱, 한 단계 낮춰 표시)"
-    elif evidence in UNRATED:
-        ev_tip = "PubMed 출판유형이 'Journal Article'뿐이거나 결과가 없는 문서라 등급을 매기지 않음"
+    if state == "est":
+        ev_note = "제목·초록 키워드로 추정한 설계 — 한 단계 낮춰 표시"
+        grade_label = f"근거 {rank}급(추정)"
+    elif state == "none":
+        ev_note = "PubMed 출판 유형이 'Journal Article'뿐이라 등급을 매기지 않음"
+        grade_label = "등급 미상"
     else:
-        ev_tip = "PubMed 출판유형(PublicationType) 기준"
+        ev_note = "PubMed 출판 유형 기준"
+        grade_label = f"근거 {rank}급"
+    top = " g-top" if rank <= 1 and state == "solid" else ""
     clinical = "1" if a.get("is_clinical") else "0"
+    pmid = esc(a.get("pmid", str(idx)))
     title_ko = esc(a.get("title_ko", ""))
     title_en = esc(a.get("title", ""))
     abs_ko = esc(a.get("abstract_ko", ""))
     abs_en = esc(a.get("abstract", ""))
-    top_cls = ' top' if rank <= 1 else ""
-    top = '<span class="topstar">★ 최고근거</span>' if rank <= 1 else ""
-    cats_html = cat_html
-    abs_ko_html = f'<span class="t-ko">{abs_ko}</span>' if abs_ko else ""
-    abs_en_html = f'<span class="t-en">{abs_en}</span>' if abs_en else ""
-    title_html = (
-        f'<span class="t-ko t-main">{title_ko}</span>'
-        f'<span class="t-en t-sub">{title_en}</span>' if title_ko
-        else f'<span class="t-en t-main">{title_en}</span>'
-    )
-    year_disp = esc(a.get("year", "—"))
-    src = esc(a.get("journal", "출처 미상"))
-    data_text = esc((title_en + " " + title_ko + " " + abs_en + " " + abs_ko + " " +
-                    src + " " + " ".join(authors)).lower())
+    if title_ko:
+        title_html = (f'<span class="t-ko t-main">{title_ko}</span>'
+                      f'<span class="t-en t-sub" lang="en">{title_en}</span>')
+    else:
+        title_html = f'<span class="t-en t-main" lang="en">{title_en}</span>'
+    if abs_ko or abs_en:
+        abs_inner = ((f'<span class="t-ko">{abs_ko}</span>' if abs_ko else "") +
+                     (f'<span class="t-en" lang="en">{abs_en}</span>' if abs_en else ""))
+        abs_html = (f'<div class="abs" id="abs-{pmid}"><p>{abs_inner}</p></div>'
+                    f'<button type="button" class="abs-btn" aria-expanded="false" aria-controls="abs-{pmid}">'
+                    f'<span class="abs-lbl">초록 펼치기</span>{ICON_CHEV}</button>')
+    else:
+        abs_html = '<p class="abs-none">초록이 없는 문서입니다 — PubMed에서 원문을 확인하세요.</p>'
+    year = esc(a.get("year", "")) or "—"
+    journal = esc(a.get("journal", "")) or "출처 미상"
+    cite = esc(citation(a))
+    url = esc(a.get("url", ""))
+    doi = a.get("doi", "")
+    doi_html = (f'<a class="lk" href="https://doi.org/{esc(doi)}" target="_blank" rel="noopener">DOI{ICON_EXT}</a>'
+                if doi else "")
+    # 화면에 없는 전체 저자명만 검색용 속성으로 둔다 (본문 텍스트는 브라우저에서 DOM 으로 읽음)
+    search_extra = esc(" ".join(authors).lower())
     return f"""
-    <article class="entry{top_cls}" data-year="{esc(a.get('year','0'))}" data-rank="{rank}" data-clinical="{clinical}" data-group="{group}" data-cats='{esc(json.dumps(cats, ensure_ascii=False))}' data-text="{data_text}">
-      <div class="yr">{year_disp}<small>{esc(a.get('volume',''))}</small></div>
-      <div class="body">
-        <span class="ev" title="{esc(ev_tip)}">{esc(evidence)}</span><span class="rank">{rank_txt}</span>{top}
-        <h3><a href="{esc(a['url'])}" target="_blank" rel="noopener">{title_html}</a></h3>
-        <div class="cats">{cats_html}</div>
-        <p class="abs collapsed" id="abs-{esc(a.get('pmid',''))}">{abs_ko_html}{abs_en_html}</p>
-        <div class="abs-toggle" data-target="abs-{esc(a.get('pmid',''))}">초록 { '펴기 ▲' if (abs_ko or abs_en) else '없음' }</div>
-        <div class="meta"><span class="src">{src}</span> · {esc(author_str)} <a class="lk" href="{esc(a['url'])}" target="_blank" rel="noopener">PubMed →</a></div>
-      </div>
-    </article>"""
+<article class="entry" data-idx="{idx}" data-year="{esc(a.get('year', '0'))}" data-rank="{rank}" data-clinical="{clinical}" data-group="{esc(group)}" data-cats="{esc(json.dumps(cats, ensure_ascii=False))}" data-authors="{search_extra}">
+  <div class="when" aria-hidden="true">{year}</div>
+  <div class="grade g-{state}{top}" role="img" aria-label="{esc(grade_label)}" title="{esc(grade_label)} — {esc(ev_note)}">{mark}</div>
+  <div class="body">
+    <p class="design"><span class="yr-m">{year}</span> {esc(evidence)}</p>
+    <h3><a href="{url}" target="_blank" rel="noopener">{title_html}</a></h3>
+    <ul class="lines" aria-label="주제">{lines_html}</ul>
+    {abs_html}
+    <p class="meta"><span class="ds">{esc(evidence)}<span aria-hidden="true"> · </span></span><span class="src">{journal}</span>{(' <span class="cite">' + cite + '</span>') if cite else ''}<span class="dot" aria-hidden="true"> · </span><span class="au">{esc(author_str)}</span></p>
+    <p class="links"><a class="lk" href="{url}" target="_blank" rel="noopener">PubMed {pmid}{ICON_EXT}</a>{doi_html}</p>
+  </div>
+</article>"""
 
 
 def build():
@@ -160,34 +194,58 @@ def build():
 
     cat_counts = Counter()
     for a in articles:
-        for c in a.get("categories", ["기타"]):
+        for c in a.get("categories") or ["기타"]:
             cat_counts[c] += 1
     group_counts = Counter(ev_group(a.get("evidence", "기타")) for a in articles)
+
+    grade_counts, grade_est = Counter(), Counter()
+    for a in articles:
+        mark, rank, state = grade_of(a.get("evidence", "기타"))
+        key = "미상" if state == "none" else str(rank)
+        grade_counts[key] += 1
+        if state == "est":
+            grade_est[key] += 1
 
     years = Counter(a.get("year", "") for a in articles if a.get("year"))
     year_stats = ", ".join(f"{y}년 {n}편" for y, n in sorted(years.items(), reverse=True)[:6])
 
-    filter_btns = [f'<button class="fbtn active" data-cat="all">전체 <span class="cnt">{total}</span></button>']
+    board_rows = []
+    for key, desc in GRADE_KEY:
+        n = grade_counts.get(key, 0)
+        est = grade_est.get(key, 0)
+        est_html = f'<span class="b-est">추정 {est}</span>' if est else ""
+        state = "none" if key == "미상" else "solid"
+        top = " g-top" if key == "1" else ""
+        mark = "–" if key == "미상" else key
+        name = "등급 미상" if key == "미상" else f"{key}급"
+        board_rows.append(
+            f'<tr><th scope="row"><span class="grade g-{state}{top}" aria-hidden="true">{mark}</span>'
+            f'<span class="sr">{name}</span></th><td class="b-desc">{desc}</td>'
+            f'<td class="b-n"><b>{n}</b>편{est_html}</td></tr>'
+        )
+    board_html = "\n".join(board_rows)
+
+    cat_btns = [f'<button type="button" class="opt" data-cat="all" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>'
+                f'<span class="o-name">전체 주제</span><span class="cnt">{total}</span></button>']
     for c in CATEGORY_META:
         if cat_counts.get(c):
-            color = cat_color(c)
-            filter_btns.append(
-                f'<button class="fbtn" data-cat="{esc(c)}" style="--c:{color}">{esc(c)} <span class="cnt">{cat_counts[c]}</span></button>'
+            cat_btns.append(
+                f'<button type="button" class="opt" data-cat="{esc(c)}" aria-pressed="false" style="--c:{cat_color(c)}">'
+                f'<span class="sw" aria-hidden="true"></span><span class="o-name">{esc(c)}</span><span class="cnt">{cat_counts[c]}</span></button>'
             )
-    filter_html = "".join(filter_btns)
+    filter_html = "".join(cat_btns)
 
-    ev_btns = ['<button class="fbtn ev active" data-group="all">전체 등급</button>']
-    for g, _ in EVIDENCE_GROUPS.items():
+    ev_btns = [f'<button type="button" class="opt" data-group="all" aria-pressed="true"><span class="o-name">전체 설계</span><span class="cnt">{total}</span></button>']
+    for g in EVIDENCE_GROUPS:
         if group_counts.get(g):
             ev_btns.append(
-                f'<button class="fbtn ev" data-group="{g}">{esc(g)} <span class="cnt">{group_counts[g]}</span></button>'
+                f'<button type="button" class="opt" data-group="{esc(g)}" aria-pressed="false"><span class="o-name">{esc(g)}</span><span class="cnt">{group_counts[g]}</span></button>'
             )
     ev_html = "".join(ev_btns)
 
     cards_html = "\n".join(card(a, i) for i, a in enumerate(articles))
 
-    html_doc = TEMPLATE
-    html_doc = (html_doc
+    html_doc = (TEMPLATE
         .replace("__TITLE__", "사우나 사이언스 허브 — 증거 기반 사우나 연구 아카이브")
         .replace("__DESC__", esc("사우나의 과학적 근거: 심혈관, 사망률, 인지, 대사, 회복, 정신건강 등 PubMed 기반 peer-reviewed 연구 및 임상시험 한눈에 보기."))
         .replace("__TOTAL__", str(total))
@@ -195,10 +253,13 @@ def build():
         .replace("__NCAT__", str(len(cat_counts)))
         .replace("__UPDATED__", esc(updated))
         .replace("__YEARSTATS__", esc(year_stats) or "—")
+        .replace("__BOARD__", board_html)
         .replace("__FILTERS__", filter_html)
         .replace("__EVIDENCE_FILTERS__", ev_html)
+        .replace("__REPO__", REPO_URL)
+        .replace("__ICON_EXT__", ICON_EXT)
         .replace("__CARDS__", cards_html)
-        .replace("__EMPTY_DISPLAY__", "block" if total == 0 else "none"))
+        .replace("__EMPTY_HIDDEN__", "" if total == 0 else " hidden"))
 
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html_doc)
@@ -215,187 +276,358 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:title" content="__TITLE__">
 <meta property="og:description" content="__DESC__">
 <meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1b1f22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231b1f22'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23f2b33d'%3E1%3C/text%3E%3C/svg%3E">
+<script>
+/* 첫 페인트 전에 테마·언어 적용(깜빡임 방지): 저장값 > 시스템 설정 */
+(function(){var d=document.documentElement,t=null,l=null;
+try{t=localStorage.getItem('ssh-theme');l=localStorage.getItem('ssh-lang');}catch(e){}
+if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+d.setAttribute('data-theme',t);d.setAttribute('data-lang',l==='en'?'en':'ko');})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&text=%EC%82%AC%EC%9A%B0%EB%82%98%20%EC%9D%B4%EC%96%B8%EC%8A%A4%ED%97%88%EB%B8%8C&display=swap">
 <style>
 :root{
-  --paper:#f4f1ea; --panel:#ffffff; --ink:#1c1a15; --ink2:#57534a;
-  --rule:#d6d0c2; --rule2:#e7e1d4; --accent:#6e5a1c; --accent2:#8a6a14;
-  --cat:#6b665c; --mark:#f0e0a8; --shadow:0 1px 2px rgba(35,33,28,.06),0 6px 18px rgba(35,33,28,.05);
+  --ground:#f5f6f3; --panel:#ffffff; --ink:#14181b; --ink2:#4a5258; --rule:#d3d8d5; --rule2:#e6e9e6;
+  --accent:#a93d0e; --focus:#a93d0e; --mark:#ffe08a; --hover:#eceeea;
+  --board:#1b1f22; --board-ink:#ecebe6; --board-ink2:#aeb3b1; --board-rule:#343a3e; --amber:#f2b33d;
+  --num:"Barlow Semi Condensed","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  --shadow:0 1px 2px rgba(20,24,27,.06),0 8px 24px rgba(20,24,27,.08);
+  color-scheme:light;
 }
 [data-theme="dark"]{
-  --paper:#16140f; --panel:#1f1c16; --ink:#e9e3d6; --ink2:#9a9183;
-  --rule:#332f27; --rule2:#27231d; --accent:#dc8f87; --accent2:#d3a85f;
-  --cat:#948b7e; --mark:#574a1e; --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);
+  --ground:#121517; --panel:#191d20; --ink:#e7e9e6; --ink2:#a3abae; --rule:#30373b; --rule2:#252b2e;
+  --accent:#f0905f; --focus:#f2b33d; --mark:#6b5212; --hover:#1f2427;
+  --board:#1f2529; --board-ink:#ecebe6; --board-ink2:#a8adab; --board-rule:#2a2f32;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4);
+  color-scheme:dark;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"Apple SD Gothic Neo","Malgun Gothic",-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-a{color:inherit}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+html{scrollbar-color:var(--rule) var(--ground)}
+body{font-family:var(--sans);background:var(--ground);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+::selection{background:var(--amber);color:#14181b}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.ic{width:14px;height:14px;flex:none;vertical-align:-2px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--amber);color:#14181b;padding:10px 14px;font-weight:700;z-index:50;border-radius:4px}
+.skip:focus{top:12px}
 
-/* 좌측 정렬 마스트헤드 — 저널/편집자 톤 */
-.masthead{border-bottom:3px double var(--rule);padding:40px 0 30px}
-.mast-kicker{font:600 .72rem/1 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2)}
-.mast h1{font-size:clamp(2.1rem,5vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:12px 0 10px}
-.mast .dek{max-width:640px;color:var(--ink2);font-size:1.02rem}
-.mast-meta{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;border-top:1px solid var(--rule2)}
-.mast-meta div{flex:1 1 120px;padding:12px 14px 12px 0;border-right:1px solid var(--rule2)}
-.mast-meta div:last-child{border-right:0}
-.mast-meta b{display:block;font-size:1.5rem;font-weight:800;color:var(--accent);line-height:1}
-.mast-meta span{font-size:.74rem;color:var(--ink2);letter-spacing:.02em}
-.issue{font:600 .7rem/1 "Courier New",monospace;letter-spacing:.1em;color:var(--ink2);text-transform:uppercase;margin-top:18px}
+/* ── 안내판(마스트헤드): 역 출발 안내판처럼 등급표가 먼저 읽힌다 ── */
+.board{background:var(--board);color:var(--board-ink);border-bottom:1px solid var(--board-rule)}
+.runhead{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--board-rule);padding:10px 0;font-size:.875rem;color:var(--board-ink2)}
+.runhead .src b{color:var(--board-ink);font-weight:600}
+.runhead time{white-space:nowrap;font-family:var(--num);font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:1rem}
+.tools{margin-left:auto;display:flex;gap:8px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--board-rule);border-radius:6px;background:transparent;color:var(--board-ink);cursor:pointer;font-size:.875rem;transition:background-color .15s,border-color .15s}
+.tbtn:hover{background:#262c30;border-color:#4a5157}
+.tbtn svg{width:16px;height:16px}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px 56px;padding:44px 0 48px;align-items:start}
+.mast h1{font-family:"Gothic A1",var(--sans);font-weight:800;font-size:3rem;line-height:1.1;letter-spacing:-.03em;color:#fff}
+.dek{margin-top:16px;max-width:34em;color:var(--board-ink2);font-size:1.0625rem;line-height:1.7}
+.dek b{color:var(--board-ink);font-weight:600}
+.nw{white-space:nowrap}
+.legend-h{margin-top:28px;font-weight:600;color:var(--board-ink);font-size:.9375rem}
+.keytbl{width:100%;border-collapse:collapse;font-size:.9375rem}
+.keytbl caption{text-align:left;font-weight:700;color:var(--board-ink);padding-bottom:10px;font-size:1rem}
+.keytbl thead th{font-size:.8125rem;font-weight:400;color:var(--board-ink2);padding:0 0 6px;width:auto}
+.keytbl thead tr{border-top:0}
+.keytbl tr{border-top:1px solid var(--board-rule)}
+.keytbl tr:last-child{border-bottom:1px solid var(--board-rule)}
+.keytbl th,.keytbl td{padding:8px 0;vertical-align:middle;text-align:left;font-weight:400}
+.keytbl th{white-space:nowrap;width:1%;padding-right:16px}
+.keytbl th .grade{display:inline-flex;vertical-align:middle}
+.b-desc{color:var(--board-ink);padding-right:16px}
+.b-n{white-space:nowrap;text-align:right!important;color:var(--board-ink2)}
+.b-n b{font-family:var(--num);font-weight:700;font-size:1.25rem;color:var(--amber);font-variant-numeric:tabular-nums;margin-right:2px}
+.b-est{display:block;font-size:.75rem;line-height:1.2;color:var(--board-ink2)}
+.legend{display:grid;grid-template-columns:repeat(2,max-content);gap:10px 28px;margin-top:12px;font-size:.875rem;color:var(--board-ink2)}
+.legend>span{display:inline-flex;align-items:center;gap:10px}
+.legend .grade{width:26px;height:26px;font-size:.9375rem}
+.board .grade.g-solid{border-color:var(--board-ink2);color:var(--board-ink)}
+.board .grade.g-none{color:var(--board-ink2);border-color:var(--board-rule)}
+.board .grade.g-est{border-color:var(--board-ink2);color:var(--board-ink)}
 
-/* 컨트롤 바 */
-.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);padding:12px 0}
-.search{width:100%;padding:11px 14px;border:1px solid var(--rule);border-radius:0;background:var(--panel);color:var(--ink);font:inherit;font-size:.95rem}
-.search:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.bar2{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}
-.filters{display:flex;flex-wrap:wrap;gap:0}
-.fbtn{font:inherit;font-size:.82rem;cursor:pointer;border:1px solid var(--rule);border-right-width:0;background:var(--panel);color:var(--ink);padding:6px 12px;transition:.12s;border-left:3px solid var(--c,transparent)}
-.filters .fbtn:first-child{border-top-left-radius:4px;border-bottom-left-radius:4px}
-.filters .fbtn:last-of-type{border-right-width:1px;border-top-right-radius:4px;border-bottom-right-radius:4px}
-.fbtn:hover{border-color:var(--accent)}
-.fbtn.active{background:var(--accent);border-color:var(--accent);color:#fff;border-left-color:var(--c,var(--accent))}
-.fbtn .cnt{opacity:.65;font-size:.74rem;margin-left:3px}
-.fbtn.ev.active{background:var(--accent2);border-color:var(--accent2)}
-.spacer{flex:1}
-.txtbtn{cursor:pointer;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:4px;padding:6px 13px;font:inherit;font-size:.82rem}
-.txtbtn:hover{border-color:var(--accent)}
-select.sort{font:inherit;font-size:.82rem;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:4px;padding:6px 10px;cursor:pointer}
-.countbar{font-size:.82rem;color:var(--ink2);margin-top:10px}
-.countbar b{color:var(--accent);font-weight:800}
-.countbar .reset{cursor:pointer;color:var(--accent2);text-decoration:underline;margin-left:8px}
+/* ── 등급 상자: 승강장 번호판 ── */
+.grade{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:4px;font-family:var(--num);font-weight:700;font-size:1.5rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;flex:none}
+.grade.g-est{border-style:dashed}
+.grade.g-none{border-color:var(--rule);color:var(--ink2)}
+.grade.g-top,.board .grade.g-top{background:var(--amber);border-color:var(--amber);color:#14181b}
+.grade.g-top{border-color:#c98a12}
+.keytbl .grade{width:34px;height:34px;font-size:1.25rem}
 
-/* 방법론 노트 */
-.note{border:1px solid var(--rule);border-left:3px solid var(--accent2);background:var(--panel);padding:14px 18px;margin-top:16px;font-size:.88rem;color:var(--ink2)}
-.note summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:.95rem}
-.note ul{margin:10px 0 0 18px}
-.note li{margin:4px 0}
+/* ── 본문 레이아웃: 왼쪽 색인(필터) + 오른쪽 시간표(목록) ── */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:48px;padding-top:32px;padding-bottom:72px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:16px 4px 24px 0;scrollbar-width:thin}
+.searchbox{position:relative}
+.searchbox svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
+.search{caret-color:var(--accent);width:100%;height:46px;padding:0 12px 0 40px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);font-size:1rem;transition:border-color .15s}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1);cursor:pointer}
+.search::placeholder{color:var(--ink2);opacity:1}
+.search:hover{border-color:var(--ink2)}
+.search:focus{outline:none;border-color:var(--ink)}
+.search:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.fbtn-toggle{display:none}
+.panel{margin-top:20px}
+.grp+.grp{margin-top:22px}
+.grp h2{font-size:.875rem;font-weight:700;color:var(--ink);padding-bottom:8px;border-bottom:1.5px solid var(--ink);margin-bottom:4px;display:flex;justify-content:space-between;align-items:baseline}
+.grp h2 small{font-weight:400;color:var(--ink2);font-size:.8125rem}
+.sortsel{width:100%;height:44px;padding:0 36px 0 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23737b80' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/14px;appearance:none;-webkit-appearance:none;cursor:pointer;font-size:.9375rem;margin-top:8px}
+.sortsel:hover{border-color:var(--ink2)}
+.opts{display:flex;flex-direction:column}
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:4px;background:none;cursor:pointer;text-align:left;font-size:.9375rem;transition:background-color .15s}
+.opt:hover{background:var(--hover)}
+.opt .o-name{flex:1}
+.opt .cnt{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:.9375rem}
+.sw{width:18px;height:10px;border-radius:999px;background:var(--c);flex:none}
+.sw-all{background:none;border:1.5px solid var(--ink2)}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--ground);font-weight:600}
+.opt[aria-pressed="true"] .cnt{color:var(--ground)}
+.opt[aria-pressed="true"] .sw-all{border-color:var(--ground)}
+.opt[aria-pressed="true"] .sw{box-shadow:0 0 0 1.5px var(--ground)}
 
-/* 리스트 레이아웃 (카드 아님) */
-main{padding:24px 0 60px}
-.grid{display:flex;flex-direction:column}
-.entry{border-top:1px solid var(--rule);padding:18px 0;display:grid;grid-template-columns:72px 1fr;gap:18px;transition:background .12s}
-.entry:hover{background:var(--panel)}
-.entry:first-child{border-top:0}
-.entry.top{background:linear-gradient(90deg,rgba(110,90,28,.06),transparent 60%);border-left:3px solid var(--accent);padding-left:14px;margin-left:-17px}
-.entry .yr{font:700 1.05rem/1.1 "Courier New",monospace;color:var(--accent);text-align:right;padding-top:2px}
-.entry .yr small{display:block;font-size:.62rem;color:var(--ink2);font-weight:400;letter-spacing:.05em;margin-top:3px}
-.entry .body{min-width:0}
-.ev{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.03em;border:1px solid var(--rule);padding:1px 7px;color:var(--accent2);margin-bottom:6px}
-.rank{font-size:.66rem;color:var(--ink2);margin-left:6px}
-.topstar{color:var(--accent);font-weight:800;margin-left:6px}
-.entry h3{font-size:1.08rem;font-weight:700;line-height:1.34;letter-spacing:-.01em}
+.listhead{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:16px 0 14px;border-bottom:2px solid var(--ink)}
+.listhead h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.count{font-size:.9375rem;color:var(--ink2)}
+.count b{font-family:var(--num);font-weight:700;color:var(--ink);font-size:1.125rem;font-variant-numeric:tabular-nums}
+.reset{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;min-height:32px;font-size:.9375rem}
+.reset:hover{text-decoration-thickness:2px}
+.cols{display:grid;grid-template-columns:64px 44px minmax(0,1fr);gap:20px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.8125rem;color:var(--ink2)}
+
+.note{margin:20px 0 4px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+.note summary{cursor:pointer;font-weight:600;padding:12px 16px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.note summary::-webkit-details-marker{display:none}
+.note summary .chev{transition:transform .2s}
+.note[open] summary .chev{transform:rotate(180deg)}
+.note ul{padding:0 20px 16px 36px;color:var(--ink2);font-size:.9375rem;max-width:72ch}
+.note li{margin:6px 0}
+.note li b{color:var(--ink)}
+.note a{color:var(--accent)}
+
+/* ── 목록 한 줄 = 시간표의 한 행 ── */
+.entry{display:grid;grid-template-columns:64px 44px minmax(0,1fr);gap:20px;padding:22px 0 24px;border-bottom:1px solid var(--rule)}
+.when{font-family:var(--num);font-weight:600;font-size:1.25rem;line-height:44px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.design{display:none}
+.meta .ds{color:var(--ink);font-weight:600}
+@media (min-width:901px){.meta .ds+.src{font-weight:500}}
+.entry h3{font-size:1.1875rem;font-weight:700;line-height:1.45;letter-spacing:-.01em;margin-top:4px;text-wrap:pretty}
 .entry h3 a{text-decoration:none}
-.entry h3 a:hover{color:var(--accent);text-decoration:underline}
-.t-en.t-sub{display:block;font-weight:400;font-size:.82rem;color:var(--ink2);margin-top:3px;line-height:1.35}
-.cats{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.tag{font-size:.7rem;color:#fff;background:var(--cat);padding:2px 8px;letter-spacing:.02em}
-.abs{font-size:.9rem;color:var(--ink2);line-height:1.7;margin-top:6px}
-.abs.collapsed{max-height:3.4em;overflow:hidden;position:relative}
+.entry h3 a:hover .t-main{text-decoration:underline;text-decoration-thickness:1.5px}
+.t-en.t-sub{display:block;font-weight:400;font-size:.9375rem;color:var(--ink2);margin-top:4px;line-height:1.45}
+.lines{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;list-style:none}
+.line{font-size:.8125rem;font-weight:600;line-height:1;color:#fff;background:var(--c);padding:5px 10px;border-radius:999px}
+.abs{position:relative;margin-top:12px;max-width:72ch;font-size:1rem;line-height:1.75;color:var(--ink)}
+.abs p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.abs.open p{display:block;-webkit-line-clamp:unset}
 .abs .t-en{display:none}
-/* 원문 보기 토글 + 번역이 비었을 때(초록에 원문 span 만 있을 때) 원문 표시 */
 [data-lang="en"] .t-ko{display:none}
 [data-lang="en"] .abs .t-en,.abs .t-en:only-child{display:inline}
 [data-lang="en"] .t-en.t-sub{font-size:inherit;font-weight:inherit;color:inherit;margin-top:0;line-height:inherit}
-.abs-toggle{cursor:pointer;font-size:.76rem;color:var(--accent2);font-weight:700;margin-top:6px;user-select:none}
-.abs-toggle:hover{text-decoration:underline}
-.meta{font-size:.78rem;color:var(--ink2);margin-top:8px}
-.meta .src{color:var(--accent);font-weight:600}
-.lk{font-size:.78rem;font-weight:700;color:var(--accent2);text-decoration:none;margin-left:10px}
+.abs-btn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent);font-weight:600;font-size:.9375rem;cursor:pointer}
+.abs-btn:hover .abs-lbl{text-decoration:underline;text-underline-offset:.2em}
+.abs-btn .chev{transition:transform .2s}
+.abs-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.abs-none{margin-top:10px;font-size:.9375rem;color:var(--ink2)}
+.meta{margin-top:10px;font-size:.875rem;color:var(--ink2);line-height:1.55}
+.meta .src{color:var(--ink);font-weight:600}
+.meta .cite{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;margin-left:4px}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
+.lk{display:inline-flex;align-items:center;gap:5px;min-height:36px;font-size:.875rem;font-weight:600;color:var(--accent);text-decoration:none}
 .lk:hover{text-decoration:underline}
-mark{background:var(--mark);color:inherit;padding:0 1px}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
-[data-theme="dark"] .entry .yr{color:var(--accent)}
-[data-theme="dark"] .fbtn.active{color:#16140f}
-[data-theme="dark"] .fbtn.ev.active{color:#16140f}
+.nores{padding:56px 0;text-align:center;color:var(--ink2)}
+.nores p:first-child{font-size:1.125rem;color:var(--ink);font-weight:600;margin-bottom:6px}
+.nores .reset{margin-top:10px;min-height:44px}
+.yearline{margin-top:28px;font-size:.875rem;color:var(--ink2)}
 
-.totop{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:1.1rem;cursor:pointer;display:none;z-index:30}
-.nores{text-align:center;padding:40px;color:var(--ink2);display:none}
-@media(max-width:620px){
-  .entry{grid-template-columns:1fr;gap:6px;padding:26px 0}
-  .entry .yr{text-align:left;font-size:.9rem}
-  .entry .yr small{display:inline;margin:0 0 0 6px}
-  .mast-meta div{flex-basis:50%}
-  .masthead{padding:30px 0 22px}
-  .mast h1{font-size:1.9rem}
-  .mast-kicker{font-size:.66rem}
-  .bar{padding:14px 0}
-  .bar2{gap:8px}
+.totop{position:fixed;right:20px;bottom:20px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--shadow);z-index:30;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
+.totop.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.totop svg{width:20px;height:20px}
+
+footer{background:var(--board);color:var(--board-ink2);font-size:.875rem;line-height:1.7}
+footer .wrap{padding-top:28px;padding-bottom:36px;display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
+footer a{color:var(--board-ink)}
+footer p{max-width:60ch}
+
+@media (max-width:1100px){
+  .mast{grid-template-columns:1fr;gap:32px}
+  .keytbl{max-width:640px}
+}
+@media (max-width:900px){
+  .wrap{padding:0 20px}
+  html{scroll-padding-top:80px}
+  .layout{display:block;padding-top:0}
+  .side{position:sticky;top:0;z-index:20;max-height:none;overflow:visible;background:var(--ground);margin:0 -20px;padding:10px 20px;border-bottom:1px solid var(--rule)}
+  .side-row{display:flex;gap:8px}
+  .searchbox{flex:1}
+  .fbtn-toggle{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer;font-weight:600;font-size:.9375rem;white-space:nowrap}
+  .fbtn-toggle[aria-expanded="true"]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
+  .fbtn-toggle .badge{font-family:var(--num);font-weight:700;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:.8125rem;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+  .fbtn-toggle .badge[hidden]{display:none}
+  .panel{display:none;margin-top:12px;max-height:calc(100vh - 140px);overflow:auto;padding-bottom:6px}
+  .side.open .panel{display:block}
+  .opts{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .opt{width:auto;min-height:44px;border:1.5px solid var(--rule);border-radius:6px;padding:6px 12px;gap:8px}
+  .opt[aria-pressed="true"]{border-color:var(--ink)}
+  .grp h2{border-bottom-width:1px}
+  .mast{padding:28px 0 32px}
+  .mast h1{font-size:2.125rem}
+  .dek{font-size:1rem}
+  .listhead{padding-top:20px}
+  .cols{display:none}
+  .entry{grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:20px 0 22px}
+  .when{display:none}
+  .design{display:block;font-size:.875rem;color:var(--ink2);line-height:1.4;padding-top:1px}
+  .yr-m{font-family:var(--num);font-weight:600;color:var(--ink);font-size:1.0625rem;margin-right:6px}
+  .meta .ds{display:none}
+  .body{display:contents}
+  .design{grid-column:2;align-self:center}
+  .entry h3,.lines,.abs,.abs-btn,.abs-none,.meta,.links{grid-column:1 / -1}
+  .abs-btn{justify-self:start;min-height:44px}
+  .lk{min-height:44px}
+  .links{gap:0 20px;margin-top:0}
+  .entry h3{font-size:1.125rem;margin-top:8px}
+}
+@media (max-width:560px){
+  .runhead{flex-wrap:nowrap;gap:12px}
+  .runhead .rh-opt{display:none}
+  .tools{margin-left:auto;gap:6px}
+  .tbtn{width:44px;height:44px;padding:0;justify-content:center}
+  .tbtn svg{width:18px;height:18px}
+  .tbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .legend .lg-x{display:none}
+  .keytbl .b-desc{font-size:.875rem;line-height:1.45}
+  .keytbl th,.keytbl td{padding:6px 0}
+  .keytbl th{padding-right:12px}
+  .keytbl .b-desc{padding-right:10px}
+  .legend{grid-template-columns:1fr 1fr;gap:8px 12px;font-size:.8125rem}
+  .legend .grade{width:22px;height:22px;font-size:.8125rem}
+  .legend-h{margin-top:18px}
+  .keytbl .grade{width:28px;height:28px;font-size:1.0625rem}
+  .mast{padding:22px 0 24px;gap:22px}
+  .dek{margin-top:10px;font-size:.9375rem;line-height:1.6}
+  .mast h1{font-size:1.875rem}
+  footer .wrap{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap mast">
-    <div class="mast-kicker">Evidence-Based Sauna Research Archive</div>
-    <h1>사우나 사이언스 허브</h1>
-    <p class="dek">사우나가 인체에 미치는 과학적 근거를 모았다. PubMed에서 매일 자동 수집되는 peer-reviewed 연구와 임상시험을 주제·근거 수준별로 정리했다. 제목과 초록은 기계번역 한국어와 원문을 함께 읽는다.</p>
-    <div class="mast-meta">
-      <div><b>__TOTAL__</b><span>수집 논문</span></div>
-      <div><b>__CLINICAL__</b><span>임상시험 · RCT</span></div>
-      <div><b>__NCAT__</b><span>주제 분류</span></div>
-      <div><b>__UPDATED__</b><span>최종 갱신</span></div>
+<a class="skip" href="#list">목록으로 건너뛰기</a>
+<header class="board">
+  <div class="wrap">
+    <div class="runhead">
+      <span class="src"><b>PubMed</b> 논문 __TOTAL__편 · <span class="rh-opt">매일 자동 수집 · </span><span class="nw">최종 갱신 <time datetime="__UPDATED__">__UPDATED__</time></span></span>
+      <div class="tools">
+        <button type="button" class="tbtn" id="lang" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.6 2.6 2.4 4.6 5 5.5M7.5 3.5c-.6 2.7-2.6 5-5.5 6M9 14l2.5-6 2.5 6M9.8 12h3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>원문 보기</span></button>
+        <button type="button" class="tbtn" id="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor"/></svg><span>다크 모드</span></button>
+      </div>
     </div>
-    <div class="issue">정기 간행물 형태 · 매일 자동 갱신</div>
+    <div class="mast">
+      <div>
+        <h1>사우나 사이언스 허브</h1>
+        <p class="dek">사우나와 온열요법이 몸에 어떤 영향을 주는지, <b>peer-reviewed 연구</b>만 모아 근거 수준별로 정리했다. 제목과 초록은 기계번역 한국어로 읽고, 원문은 언제든 펼쳐 볼 수 있다.</p>
+        <p class="legend-h">읽는 법 — 상자 속 숫자가 작을수록 근거가 강하다.</p>
+        <p class="legend"><span class="lg-x"><span class="grade g-solid g-top" aria-hidden="true">1</span>가장 강한 근거(1급)</span><span><span class="grade g-solid" aria-hidden="true">3</span>PubMed 출판 유형 기준</span><span><span class="grade g-est" aria-hidden="true">3</span>키워드로 추정 · 한 단계 낮춤</span><span class="lg-x"><span class="grade g-none" aria-hidden="true">–</span>등급 미상</span></p>
+      </div>
+      <div>
+        <table class="keytbl">
+          <caption>근거 등급표</caption>
+          <thead><tr><th scope="col">등급</th><th scope="col">연구 설계</th><th scope="col" class="b-n">편수</th></tr></thead>
+          <tbody>
+__BOARD__
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </header>
 
-<div class="bar">
-  <div class="wrap">
-    <input id="search" class="search" type="search" placeholder="논문 검색 — 제목·초록·저널·저자 (예: blood pressure, 치매, 회복)" aria-label="검색">
-    <div class="bar2">
-      <div class="filters" id="catFilters">__FILTERS__</div>
-      <div class="spacer"></div>
-      <select class="sort" id="sort" aria-label="정렬">
-        <option value="latest">최신순</option>
-        <option value="evidence">근거 수준순</option>
-        <option value="clinical">임상시험 우선</option>
-      </select>
-      <button class="txtbtn" id="lang">원문 보기</button>
-      <button class="txtbtn" id="dark">다크모드</button>
+<div class="wrap layout">
+  <aside class="side" id="side" aria-label="검색과 필터">
+    <div class="side-row">
+      <div class="searchbox">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="search" class="search" type="search" placeholder="제목·초록·저널·저자 검색" aria-label="논문 검색 (제목·초록·저널·저자)" autocomplete="off">
+      </div>
+      <button type="button" class="fbtn-toggle" id="fbtn" aria-expanded="false" aria-controls="panel">필터<span class="badge" id="fbadge" hidden></span></button>
     </div>
-    <div class="bar2">
-      <div class="filters" id="evFilters">__EVIDENCE_FILTERS__</div>
+    <div class="panel" id="panel">
+      <div class="grp">
+        <h2><label for="sort">정렬</label></h2>
+        <select class="sortsel" id="sort">
+          <option value="latest">최신순</option>
+          <option value="evidence">근거 수준순</option>
+          <option value="clinical">임상시험 우선</option>
+        </select>
+      </div>
+      <div class="grp">
+        <h2 id="h-cat">주제</h2>
+        <div class="opts" id="catFilters" role="group" aria-labelledby="h-cat">__FILTERS__</div>
+      </div>
+      <div class="grp">
+        <h2 id="h-ev">연구 설계 <small>근거 등급의 바탕</small></h2>
+        <div class="opts" id="evFilters" role="group" aria-labelledby="h-ev">__EVIDENCE_FILTERS__</div>
+      </div>
     </div>
-    <div class="countbar">표시 <b id="shown">__TOTAL__</b> / __TOTAL__편<span class="reset" id="reset" style="display:none">필터 초기화</span></div>
-  </div>
-</div>
+  </aside>
 
-<div class="wrap">
-  <details class="note">
-    <summary>이 아카이브는 어떻게 만들어졌나 (방법론)</summary>
-    <ul>
-      <li><b>출처</b>: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>(NCBI)의 peer-reviewed 논문 메타데이터. 키 없이 무료 E-utilities로 매일 수집한다.</li>
-      <li><b>근거 수준</b>: 출판 유형별로 RCT·임상시험·메타분석·코호트 등을 라벨링하고 1~5급으로 표시(1급=가장 높은 근거). <b>★</b> 표시는 1급(RCT·메타분석)이다.</li>
-      <li><b>(추정) 라벨</b>: PubMed 출판 유형이 아직 'Journal Article'뿐인 최신 논문은 제목·초록의 설계 키워드(randomized, cohort, cross-sectional 등)로 유형을 추정해 한 단계 낮춰 표시한다. 휴리스틱이라 틀릴 수 있으니 원문을 확인하라. 단서가 없으면 '원저(유형 미표기)·등급 미상'이다.</li>
-      <li><b>번역</b>: 제목·초록은 기계번역으로 한국어를 제공한다(원문 토글 가능). 번역 품질은 참고용이며 정확한 내용은 원문 링크를 확인하라.</li>
-      <li><b>주제 분류</b>: 초록 키워드 기반 자동 태깅(심혈관·사망률·인지·대사·호흡기·회복·정신건강·통증·염증).</li>
-      <li><b>면책</b>: 교육·정보 목적이며 의학적 조언을 대체하지 않는다. 사우나 이용은 건강 상태에 따라 전문의와 상담하라.</li>
-    </ul>
-  </details>
-</div>
-
-<main>
-  <div class="wrap">
+  <main id="list" tabindex="-1">
+    <div class="listhead">
+      <h2>연구 목록</h2>
+      <p class="count" aria-live="polite"><b id="shown">__TOTAL__</b> / __TOTAL__편 표시</p>
+      <button type="button" class="reset" id="reset" hidden>필터 초기화</button>
+    </div>
+    <details class="note">
+      <summary>이 아카이브는 어떻게 만들어졌나 (방법론)<svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <ul>
+        <li><b>출처</b>: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>(NCBI)의 peer-reviewed 논문 메타데이터. 키 없이 무료 E-utilities로 매일 수집한다.</li>
+        <li><b>근거 수준</b>: 출판 유형별로 RCT·임상시험·메타분석·코호트 등을 라벨링하고 1~5급으로 표시한다(1급=가장 높은 근거). 1급은 진한 상자로 표시한다.</li>
+        <li><b>(추정) 라벨</b>: PubMed 출판 유형이 아직 'Journal Article'뿐인 최신 논문은 제목·초록의 설계 키워드(randomized, cohort, cross-sectional 등)로 유형을 추정해 한 단계 낮춰 표시한다(점선 상자). 휴리스틱이라 틀릴 수 있으니 원문을 확인하라. 단서가 없으면 '원저(유형 미표기)·등급 미상'이다.</li>
+        <li><b>번역</b>: 제목·초록은 기계번역으로 한국어를 제공한다(원문 보기로 전환). 번역 품질은 참고용이며 정확한 내용은 원문 링크를 확인하라.</li>
+        <li><b>주제 분류</b>: 초록 키워드 기반 자동 태깅(심혈관·사망률·인지·대사·호흡기·회복·정신건강·통증·염증).</li>
+        <li><b>면책</b>: 교육·정보 목적이며 의학적 조언을 대체하지 않는다. 사우나 이용은 건강 상태에 따라 전문의와 상담하라.</li>
+      </ul>
+    </details>
+    <div class="cols" aria-hidden="true"><span>연도</span><span>등급</span><span>연구 설계 · 논문</span></div>
     <div class="grid" id="grid">
 __CARDS__
     </div>
-    <div class="nores" id="nores">검색·필터 결과가 없습니다.</div>
-    <p style="color:var(--ink2);font-size:.78rem;margin-top:22px;border-top:1px solid var(--rule2);padding-top:14px;">연도별 분포: __YEARSTATS__</p>
-  </div>
-</main>
+    <div class="nores" id="nores"__EMPTY_HIDDEN__>
+      <p>조건에 맞는 논문이 없습니다.</p>
+      <p>검색어를 줄이거나 주제·설계 필터를 풀어 보세요.</p>
+      <button type="button" class="reset" id="reset2">필터 초기화</button>
+    </div>
+    <p class="yearline">연도별 분포: __YEARSTATS__</p>
+  </main>
+</div>
 
-<button class="totop" id="totop" aria-label="맨 위로">↑</button>
+<button type="button" class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <footer>
   <div class="wrap">
-    <p>사우나 사이언스 허브 · <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> 기반 무료 키없는 자동 수집. 모든 항목은 원논문(PubMed)으로 연결된다.</p>
-    <p style="margin-top:6px;">본 아카이브는 교육·정보 목적이며 의학적 조언을 대체하지 않는다.</p>
+    <p>사우나 사이언스 허브 · <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> 기반 무료·키 없는 자동 수집. 모든 항목은 원논문(PubMed)으로 연결된다. 본 아카이브는 교육·정보 목적이며 의학적 조언을 대체하지 않는다.</p>
+    <p><a href="__REPO__" target="_blank" rel="noopener">소스 코드 (GitHub)</a></p>
   </div>
 </footer>
 
 <script>
 (function() {
+  var root = document.documentElement;
   var grid = document.getElementById('grid');
   var cards = Array.prototype.slice.call(grid.querySelectorAll('.entry'));
   var search = document.getElementById('search');
@@ -403,33 +635,41 @@ __CARDS__
   var shownEl = document.getElementById('shown');
   var sortSel = document.getElementById('sort');
   var resetBtn = document.getElementById('reset');
+  var fbadge = document.getElementById('fbadge');
   var activeCat = 'all', activeGroup = 'all';
   function norm(s){ return (s||'').toLowerCase(); }
   function toInt(v){ var n=parseInt(v,10); return isNaN(n)?0:n; }
 
+  // 검색 색인: 화면 텍스트(한/영 제목·초록·저널) + 숨은 전체 저자명 — 한 번만 만든다
+  cards.forEach(function(c){
+    var cats; try { cats = JSON.parse(c.getAttribute('data-cats')||'[]'); } catch(e){ cats = []; }
+    c._cats = cats;
+    c._text = norm(c.querySelector('.body').textContent + ' ' + (c.getAttribute('data-authors')||''));
+  });
+
   function apply() {
     var q = norm(search.value).trim();
     var list = cards.filter(function(c){
-      var raw = (c.getAttribute('data-cats')||'[]').replace(/&quot;/g,'"');
-      var cats; try { cats = JSON.parse(raw); } catch(e){ cats = []; }
-      var catOk = activeCat==='all' || cats.indexOf(activeCat)!==-1;
+      var catOk = activeCat==='all' || c._cats.indexOf(activeCat)!==-1;
       var grpOk = activeGroup==='all' || c.getAttribute('data-group')===activeGroup;
-      var txt = norm(c.getAttribute('data-text'));
-      var match = !q || txt.indexOf(q)!==-1;
-      return catOk && grpOk && match;
+      return catOk && grpOk && (!q || c._text.indexOf(q)!==-1);
     });
     var mode = sortSel.value;
+    function yr(a,b){ return toInt(b.getAttribute('data-year'))-toInt(a.getAttribute('data-year')) || toInt(a.getAttribute('data-idx'))-toInt(b.getAttribute('data-idx')); }
     list.sort(function(a,b){
-      if(mode==='evidence'){ var r=toInt(a.getAttribute('data-rank'))-toInt(b.getAttribute('data-rank')); return r!==0?r:toInt(b.getAttribute('data-year'))-toInt(a.getAttribute('data-year')); }
-      if(mode==='clinical'){ var c=toInt(b.getAttribute('data-clinical'))-toInt(a.getAttribute('data-clinical')); return c!==0?c:toInt(b.getAttribute('data-year'))-toInt(a.getAttribute('data-year')); }
-      return toInt(b.getAttribute('data-year'))-toInt(a.getAttribute('data-year'));
+      if(mode==='evidence'){ return toInt(a.getAttribute('data-rank'))-toInt(b.getAttribute('data-rank')) || yr(a,b); }
+      if(mode==='clinical'){ return toInt(b.getAttribute('data-clinical'))-toInt(a.getAttribute('data-clinical')) || yr(a,b); }
+      return yr(a,b);
     });
-    cards.forEach(function(c){ c.style.display='none'; clearHL(c); });
-    list.forEach(function(c){ c.style.display=''; grid.appendChild(c); if(q) highlight(c,q); });
+    cards.forEach(function(c){ c.hidden = true; clearHL(c); });
+    list.forEach(function(c){ c.hidden = false; grid.appendChild(c); if(q) highlight(c,q); });
     shownEl.textContent = list.length;
-    nores.style.display = list.length===0 ? 'block' : 'none';
-    resetBtn.style.display = (activeCat!=='all' || activeGroup!=='all' || q) ? 'inline' : 'none';
+    nores.hidden = list.length!==0;
+    var nf = (activeCat!=='all'?1:0) + (activeGroup!=='all'?1:0);
+    resetBtn.hidden = !(nf || q);
+    fbadge.hidden = !nf; fbadge.textContent = nf || '';
     syncURL(q);
+    if(typeof fitAbstracts==='function') fitAbstracts();
   }
 
   // 현재 필터/검색을 URL 쿼리에 반영 (공유용)
@@ -445,13 +685,24 @@ __CARDS__
     } catch(e){}
   }
 
-  function escapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  // 검색어 강조: 텍스트 노드만 감싼다(마크업·엔티티를 건드리지 않음)
   function highlight(card, q){
-    card.querySelectorAll('h3 a, .abs').forEach(function(node){
-      try {
-        var re = new RegExp('('+escapeRe(q)+')','gi');
-        node.innerHTML = node.innerHTML.replace(re, '<mark>$1</mark>');
-      } catch(e){}
+    card.querySelectorAll('h3 a, .abs p').forEach(function(node){
+      var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+      var texts = [], t;
+      while((t = walker.nextNode())) texts.push(t);
+      texts.forEach(function(tn){
+        var s = tn.nodeValue, low = s.toLowerCase(), i = low.indexOf(q);
+        if(i===-1) return;
+        var frag = document.createDocumentFragment(), last = 0;
+        while(i!==-1){
+          frag.appendChild(document.createTextNode(s.slice(last, i)));
+          var m = document.createElement('mark'); m.textContent = s.slice(i, i+q.length); frag.appendChild(m);
+          last = i + q.length; i = low.indexOf(q, last);
+        }
+        frag.appendChild(document.createTextNode(s.slice(last)));
+        tn.parentNode.replaceChild(frag, tn);
+      });
     });
   }
   function clearHL(card){
@@ -461,80 +712,116 @@ __CARDS__
     });
   }
 
-  search.addEventListener('input', apply);
+  var timer;
+  search.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(apply, 120); });
   sortSel.addEventListener('change', apply);
+  function press(sel, btn){
+    document.querySelectorAll(sel).forEach(function(x){ x.setAttribute('aria-pressed', x===btn ? 'true' : 'false'); });
+  }
   function bindFilters(sel, attr, cb){
     document.querySelectorAll(sel).forEach(function(b){
-      b.addEventListener('click', function(){
-        document.querySelectorAll(sel).forEach(function(x){ x.classList.remove('active'); });
-        b.classList.add('active');
-        cb(b.getAttribute(attr)); apply();
-      });
+      b.addEventListener('click', function(){ press(sel, b); cb(b.getAttribute(attr)); apply(); });
     });
   }
-  bindFilters('#catFilters .fbtn', 'data-cat', function(v){ activeCat=v; });
-  bindFilters('#evFilters .fbtn', 'data-group', function(v){ activeGroup=v; });
-  resetBtn.addEventListener('click', function(){
+  bindFilters('#catFilters .opt', 'data-cat', function(v){ activeCat=v; });
+  bindFilters('#evFilters .opt', 'data-group', function(v){ activeGroup=v; });
+  function resetAll(){
     activeCat='all'; activeGroup='all'; search.value='';
-    document.querySelectorAll('.fbtn').forEach(function(x){ x.classList.remove('active'); });
-    document.querySelector('#catFilters .fbtn').classList.add('active');
-    document.querySelector('#evFilters .fbtn').classList.add('active');
+    press('#catFilters .opt', document.querySelector('#catFilters .opt'));
+    press('#evFilters .opt', document.querySelector('#evFilters .opt'));
     apply();
+  }
+  resetBtn.addEventListener('click', resetAll);
+  document.getElementById('reset2').addEventListener('click', function(){ resetAll(); search.focus(); });
+
+  // 모바일: 필터 패널 열고 닫기
+  var side = document.getElementById('side'), fbtn = document.getElementById('fbtn');
+  fbtn.addEventListener('click', function(){
+    var open = !side.classList.contains('open');
+    side.classList.toggle('open', open);
+    fbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && side.classList.contains('open')){ side.classList.remove('open'); fbtn.setAttribute('aria-expanded','false'); fbtn.focus(); }
   });
 
   // 공유 링크 복원: URL 쿼리에서 필터/검색/정렬 적용
   try {
     var u = new URLSearchParams(location.search);
     if(u.get('q')){ search.value = u.get('q'); }
-    if(u.get('cat')){
-      var cb = document.querySelector('#catFilters .fbtn[data-cat="'+u.get('cat')+'"]');
-      if(cb){ document.querySelectorAll('#catFilters .fbtn').forEach(function(x){x.classList.remove('active');}); cb.classList.add('active'); activeCat=u.get('cat'); }
-    }
-    if(u.get('grp')){
-      var gb = document.querySelector('#evFilters .fbtn[data-group="'+u.get('grp')+'"]');
-      if(gb){ document.querySelectorAll('#evFilters .fbtn').forEach(function(x){x.classList.remove('active');}); gb.classList.add('active'); activeGroup=u.get('grp'); }
-    }
-    if(u.get('sort')){ sortSel.value=u.get('sort'); }
+    document.querySelectorAll('#catFilters .opt').forEach(function(b){
+      if(u.get('cat') && b.getAttribute('data-cat')===u.get('cat')){ press('#catFilters .opt', b); activeCat=u.get('cat'); }
+    });
+    document.querySelectorAll('#evFilters .opt').forEach(function(b){
+      if(u.get('grp') && b.getAttribute('data-group')===u.get('grp')){ press('#evFilters .opt', b); activeGroup=u.get('grp'); }
+    });
+    if(u.get('sort') && sortSel.querySelector('option[value="'+u.get('sort')+'"]')){ sortSel.value=u.get('sort'); }
   } catch(e){}
+
+  function store(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 
   // 언어 토글 (한국어 <-> 원문)
   var langBtn = document.getElementById('lang');
-  var savedLang = localStorage.getItem('ssh-lang') || 'ko';
-  setLang(savedLang);
-  langBtn.addEventListener('click', function(){
-    var cur = document.documentElement.getAttribute('data-lang');
-    setLang(cur==='ko' ? 'en' : 'ko');
-  });
-  function setLang(l){
-    document.documentElement.setAttribute('data-lang', l);
-    langBtn.textContent = l==='ko' ? '원문 보기' : '한국어 보기';
-    localStorage.setItem('ssh-lang', l);
+  function setLang(l, save){
+    root.setAttribute('data-lang', l);
+    langBtn.querySelector('span').textContent = l==='ko' ? '원문 보기' : '한국어 보기';
+    langBtn.setAttribute('aria-pressed', l==='en' ? 'true' : 'false');
+    if(save) store('ssh-lang', l);
   }
+  setLang(root.getAttribute('data-lang')==='en' ? 'en' : 'ko', false);
+  langBtn.addEventListener('click', function(){ setLang(root.getAttribute('data-lang')==='ko' ? 'en' : 'ko', true); });
 
-  // 다크모드
+  // 다크모드 (기본값은 시스템 설정, 누르면 저장)
   var btn = document.getElementById('dark');
-  var saved = localStorage.getItem('ssh-theme');
-  if(saved==='dark') setDark(true);
-  btn.addEventListener('click', function(){ setDark(document.documentElement.getAttribute('data-theme')==='dark' ? false : true); });
-  function setDark(on){ document.documentElement.setAttribute('data-theme', on?'dark':'light'); btn.textContent = on?'라이트모드':'다크모드'; localStorage.setItem('ssh-theme', on?'dark':'light'); }
+  function setDark(on, save){
+    root.setAttribute('data-theme', on?'dark':'light');
+    btn.querySelector('span').textContent = on ? '라이트 모드' : '다크 모드';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(save) store('ssh-theme', on?'dark':'light');
+  }
+  setDark(root.getAttribute('data-theme')==='dark', false);
+  btn.addEventListener('click', function(){ setDark(root.getAttribute('data-theme')!=='dark', true); });
 
   // 맨 위로
   var top = document.getElementById('totop');
-  window.addEventListener('scroll', function(){ top.style.display = window.scrollY>500?'block':'none'; });
-  top.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(function(){ top.classList.toggle('show', window.scrollY>600); ticking = false; });
+  }, {passive:true});
+  top.addEventListener('click', function(){
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+    search.focus({preventScroll:true});
+  });
 
   // 초록 펼침/접힘 토글
-  document.querySelectorAll('.abs-toggle').forEach(function(t){
-    if(t.textContent.indexOf('없음')!==-1) return;
+  document.querySelectorAll('.abs-btn').forEach(function(t){
+    var el = document.getElementById(t.getAttribute('aria-controls'));
+    if(!el) return;
     t.addEventListener('click', function(){
-      var el = document.getElementById(t.getAttribute('data-target'));
-      if(!el) return;
-      var open = el.classList.toggle('collapsed') === false;
-      t.textContent = open ? '초록 닫기 ▼' : '초록 펼치기 ▲';
+      var open = !el.classList.contains('open');
+      el.classList.toggle('open', open);
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      t.querySelector('.abs-lbl').textContent = open ? '초록 접기' : '초록 펼치기';
     });
   });
 
+  // 세 줄 안에 다 들어가는 짧은 초록은 펼치기 버튼을 숨긴다(언어·화면 폭이 바뀌면 다시 계산)
+  function fitAbstracts(){
+    document.querySelectorAll('.abs-btn').forEach(function(t){
+      var el = document.getElementById(t.getAttribute('aria-controls'));
+      if(!el || el.classList.contains('open') || el.closest('.entry').hidden) return;
+      var p = el.firstElementChild;
+      t.hidden = p.scrollHeight <= p.clientHeight + 2;
+    });
+  }
+  var rz;
+  window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(fitAbstracts, 150); });
+  langBtn.addEventListener('click', fitAbstracts);
+
   apply();
+  fitAbstracts();
 })();
 </script>
 </body>
