@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """
-Sauna Science Hub — 빌드 타임 정적 사이트 생성기 (v3).
+Sauna Science Hub — 빌드 타임 정적 사이트 생성기 (v4).
 
 data/research.json 을 읽어 index.html 을 생성한다.
-- 근거 등급표(상단 안내판)와 등급 상자 — 제목보다 먼저 등급이 읽히게
-- 검색·주제·연구 설계 필터, 정렬(최신/근거/임상), 공유 URL(q·cat·grp·sort)
+- 주제 × 근거 등급 지도(논문 수 = 원 크기, 근거 등급 = 색) — 칸을 누르면 그 조합으로 걸러진다
+- 목록의 각 논문은 왼쪽 근거 막대(5칸)·등급·연구 설계가 제목보다 먼저 읽힌다
+- 검색·근거 등급·주제·연구 설계 필터, 정렬(최신/근거/임상), 공유 URL(q·cat·grp·grade·sort)
 - 한국어/원문 토글, 라이트/다크(시스템 설정 기본) — localStorage 키 ssh-lang·ssh-theme
-- 브라우저 측 데이터 파싱 없이 완성된 정적 HTML 출력. 외부 의존성 없음(웹폰트만 Google Fonts).
+- 브라우저 측 데이터 파싱 없이 완성된 정적 HTML 출력. 외부 의존성 없음(웹폰트만 Pretendard CDN).
+- 색은 근거 등급에만 쓴다(한 가지 파랑의 진하기). 주제는 색 없이 글자로 표시한다.
 """
 import json
 import html
+import math
 import sys
 from collections import Counter, OrderedDict
 from datetime import date
@@ -18,16 +21,17 @@ DATA = "data/research.json"
 OUT = "index.html"
 REPO_URL = "https://github.com/MoriochoRadio/sauna-science-hub"
 
+# 주제(표시 순서). 두 번째 값은 긴 이름(접근성 라벨용)
 CATEGORY_META = OrderedDict([
-    ("심혈관", ("#b3261e", "심혈관 건강")),
-    ("사망률·수명", ("#3f4b5e", "사망률 · 수명")),
-    ("인지·뇌", ("#5a3f99", "인지 · 뇌")),
-    ("대사·체중", ("#855400", "대사 · 체중")),
-    ("호흡기", ("#0a6a93", "호흡기")),
-    ("회복·운동", ("#1d7238", "회복 · 운동")),
-    ("정신건강", ("#9c3570", "정신건강")),
-    ("통증·염증", ("#ac3d12", "통증 · 염증")),
-    ("기타", ("#5c6166", "기타")),
+    ("심혈관", "심혈관 건강"),
+    ("사망률·수명", "사망률 · 수명"),
+    ("인지·뇌", "인지 · 뇌"),
+    ("대사·체중", "대사 · 체중"),
+    ("호흡기", "호흡기"),
+    ("회복·운동", "회복 · 운동"),
+    ("정신건강", "정신건강"),
+    ("통증·염증", "통증 · 염증"),
+    ("기타", "기타"),
 ])
 
 EVIDENCE_RANK = {
@@ -56,24 +60,20 @@ EVIDENCE_GROUPS = OrderedDict([
     ("증례·논평", ["증례 보고", "사설·논평", "서신"]),
 ])
 
-# 상단 안내판의 등급 설명 (EVIDENCE_RANK 와 같은 기준)
+# 등급 기준 (EVIDENCE_RANK 와 같은 기준). 키 "none" = 등급 미상
 GRADE_KEY = [
-    ("1", "무작위 대조 시험(RCT) · 메타분석"),
-    ("2", "대조 임상시험 · 체계적 문헌고찰"),
-    ("3", "임상시험 · 코호트 · 환자-대조 연구"),
-    ("4", "리뷰 · 관찰 · 단면 연구"),
-    ("5", "증례 보고 · 논평 · 서신"),
-    ("미상", "등급 미상 — 출판 유형 미표기 · 연구 프로토콜"),
+    ("1", "무작위 대조 시험(RCT), 메타분석"),
+    ("2", "대조 임상시험, 체계적 문헌고찰"),
+    ("3", "임상시험, 코호트, 환자-대조 연구"),
+    ("4", "리뷰, 관찰 연구, 단면 연구"),
+    ("5", "증례 보고, 논평, 서신"),
+    ("none", "출판 유형 미표기, 연구 프로토콜"),
 ]
 
 
 def esc(s):
     """본문·속성 겸용 이스케이프(따옴표 포함 — 제목의 " 가 속성을 끊지 않도록)."""
     return html.escape(str(s or ""), quote=True)
-
-
-def cat_color(cat):
-    return CATEGORY_META.get(cat, CATEGORY_META["기타"])[0]
 
 
 def ev_group(ev):
@@ -93,6 +93,25 @@ def grade_of(evidence):
     return str(rank), rank, "solid"
 
 
+def grade_key_of(evidence):
+    """필터·지도용 등급 키: '1'~'5' 또는 'none'"""
+    _, rank, state = grade_of(evidence)
+    return "none" if state == "none" else str(rank)
+
+
+def grade_name(key):
+    return "등급 미상" if key == "none" else f"{key}등급"
+
+
+def meter(key, state="solid", cls=""):
+    """근거 막대: 다섯 칸 중 (6 - 등급)칸을 채운다. 1등급 = 다섯 칸, 미상 = 빈 막대."""
+    filled = 0 if key == "none" else 6 - int(key)
+    st = " est" if state == "est" else ""
+    extra = f" {cls}" if cls else ""
+    return (f'<span class="meter g{key} f{filled}{st}{extra}" aria-hidden="true">'
+            '<i></i><i></i><i></i><i></i><i></i></span>')
+
+
 def load():
     try:
         with open(DATA, encoding="utf-8") as f:
@@ -103,9 +122,11 @@ def load():
 
 
 ICON_EXT = ('<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" '
-            'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+            'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 ICON_CHEV = ('<svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" '
-             'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+             'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ICON_X = ('<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" '
+          'stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>')
 
 
 def citation(a):
@@ -121,27 +142,28 @@ def citation(a):
 
 def card(a, idx):
     cats = a.get("categories") or ["기타"]
-    lines_html = "".join(
-        f'<li class="line" style="--c:{cat_color(c)}">{esc(c)}</li>' for c in cats
-    )
+    tags_html = "".join(f'<li>{esc(c)}</li>' for c in cats)
     authors = a.get("authors", [])
     if authors:
-        author_str = ", ".join(authors[:3]) + (f" 외 {len(authors)-3}명" if len(authors) > 3 else "")
+        author_str = ", ".join(authors[:3]) + (f" 외\u00a0{len(authors)-3}명" if len(authors) > 3 else "")
     else:
         author_str = "저자 미상"
     evidence = a.get("evidence", "기타")
     mark, rank, state = grade_of(evidence)
+    gkey = grade_key_of(evidence)
     group = ev_group(evidence)
     if state == "est":
-        ev_note = "제목·초록 키워드로 추정한 설계 — 한 단계 낮춰 표시"
-        grade_label = f"근거 {rank}급(추정)"
+        ev_note = "제목·초록 키워드로 추정한 설계라 한 단계 낮춰 표시"
+        grade_label = f"근거 {rank}등급(추정)"
+        grade_txt = f'{rank}등급<span class="g-est">추정</span>'
     elif state == "none":
         ev_note = "PubMed 출판 유형이 'Journal Article'뿐이라 등급을 매기지 않음"
-        grade_label = "등급 미상"
+        grade_label = "근거 등급 미상"
+        grade_txt = "등급 미상"
     else:
         ev_note = "PubMed 출판 유형 기준"
-        grade_label = f"근거 {rank}급"
-    top = " g-top" if rank <= 1 and state == "solid" else ""
+        grade_label = f"근거 {rank}등급"
+        grade_txt = f"{rank}등급"
     clinical = "1" if a.get("is_clinical") else "0"
     pmid = esc(a.get("pmid", str(idx)))
     title_ko = esc(a.get("title_ko", ""))
@@ -156,12 +178,13 @@ def card(a, idx):
     if abs_ko or abs_en:
         abs_inner = ((f'<span class="t-ko">{abs_ko}</span>' if abs_ko else "") +
                      (f'<span class="t-en" lang="en">{abs_en}</span>' if abs_en else ""))
-        abs_html = (f'<div class="abs" id="abs-{pmid}"><p>{abs_inner}</p></div>'
-                    f'<button type="button" class="abs-btn" aria-expanded="false" aria-controls="abs-{pmid}">'
-                    f'<span class="abs-lbl">초록 펼치기</span>{ICON_CHEV}</button>')
+        abs_html = f'<div class="abs" id="abs-{pmid}"><p>{abs_inner}</p></div>'
+        abs_btn = (f'<button type="button" class="abs-btn" aria-expanded="false" aria-controls="abs-{pmid}">'
+                   f'<span class="abs-lbl">초록 펼치기</span>{ICON_CHEV}</button>')
     else:
-        abs_html = '<p class="abs-none">초록이 없는 문서입니다 — PubMed에서 원문을 확인하세요.</p>'
-    year = esc(a.get("year", "")) or "—"
+        abs_html = '<p class="abs-none">초록이 없는 문서입니다. PubMed에서 원문을 확인하세요.</p>'
+        abs_btn = ""
+    year = esc(a.get("year", "")) or "연도 미상"
     journal = esc(a.get("journal", "")) or "출처 미상"
     cite = esc(citation(a))
     url = esc(a.get("url", ""))
@@ -171,18 +194,83 @@ def card(a, idx):
     # 화면에 없는 전체 저자명만 검색용 속성으로 둔다 (본문 텍스트는 브라우저에서 DOM 으로 읽음)
     search_extra = esc(" ".join(authors).lower())
     return f"""
-<article class="entry" data-idx="{idx}" data-year="{esc(a.get('year', '0'))}" data-rank="{rank}" data-clinical="{clinical}" data-group="{esc(group)}" data-cats="{esc(json.dumps(cats, ensure_ascii=False))}" data-authors="{search_extra}">
-  <div class="when" aria-hidden="true">{year}</div>
-  <div class="grade g-{state}{top}" role="img" aria-label="{esc(grade_label)}" title="{esc(grade_label)} — {esc(ev_note)}">{mark}</div>
+<article class="entry" data-idx="{idx}" data-year="{esc(a.get('year', '0'))}" data-rank="{rank}" data-grade="{gkey}" data-clinical="{clinical}" data-group="{esc(group)}" data-cats="{esc(json.dumps(cats, ensure_ascii=False))}" data-authors="{search_extra}">
+  <div class="ev" title="{esc(grade_label)} — {esc(ev_note)}">
+    {meter(gkey, state)}
+    <p class="ev-grade"><span class="sr">{esc(grade_label)}</span><span aria-hidden="true">{grade_txt}</span></p>
+    <p class="ev-design">{esc(evidence)}</p>
+  </div>
   <div class="body">
-    <p class="design"><span class="yr-m">{year}</span> {esc(evidence)}</p>
+    <p class="src"><span class="yr">{year}</span><span class="jr">{journal}</span>{(' <span class="cite">' + cite + '</span>') if cite else ''}</p>
     <h3><a href="{url}" target="_blank" rel="noopener">{title_html}</a></h3>
-    <ul class="lines" aria-label="주제">{lines_html}</ul>
+    <ul class="tags" aria-label="주제">{tags_html}</ul>
     {abs_html}
-    <p class="meta"><span class="ds">{esc(evidence)}<span aria-hidden="true"> · </span></span><span class="src">{journal}</span>{(' <span class="cite">' + cite + '</span>') if cite else ''}<span class="dot" aria-hidden="true"> · </span><span class="au">{esc(author_str)}</span></p>
-    <p class="links"><a class="lk" href="{url}" target="_blank" rel="noopener">PubMed {pmid}{ICON_EXT}</a>{doi_html}</p>
+    <div class="foot">{abs_btn}<p class="au">{esc(author_str)}</p><p class="links"><a class="lk" href="{url}" target="_blank" rel="noopener">PubMed {pmid}{ICON_EXT}</a>{doi_html}</p></div>
   </div>
 </article>"""
+
+
+def evidence_map(articles):
+    """주제 × 근거 등급 지도(표). 원 지름 = 논문 수(제곱근 비례), 색 = 등급."""
+    keys = [k for k, _ in GRADE_KEY]
+    cell, cell_est = Counter(), Counter()
+    col_tot, col_est = Counter(), Counter()
+    row_tot = Counter()
+    for a in articles:
+        ev = a.get("evidence", "기타")
+        _, _, state = grade_of(ev)
+        g = grade_key_of(ev)
+        col_tot[g] += 1
+        if state == "est":
+            col_est[g] += 1
+        for c in a.get("categories") or ["기타"]:
+            cell[(c, g)] += 1
+            row_tot[c] += 1
+            if state == "est":
+                cell_est[(c, g)] += 1
+    mx = max(cell.values()) if cell else 1
+
+    def dot(n, g):
+        d = math.sqrt(n / mx)
+        return f'<span class="dot g{g}" style="--d:{d:.2f}" aria-hidden="true"></span>'
+
+    head = "".join(
+        f'<th scope="col"><span class="h-full">{grade_name(k)}</span>'
+        f'<span class="h-short" aria-hidden="true">{"미상" if k == "none" else k}</span></th>' for k in keys)
+    rows = []
+    for c in CATEGORY_META:
+        if not row_tot.get(c):
+            continue
+        tds = []
+        for g in keys:
+            n = cell.get((c, g), 0)
+            if not n:
+                tds.append('<td><span class="nil" aria-label="0편">·</span></td>')
+                continue
+            est = cell_est.get((c, g), 0)
+            est_txt = f", 그중 추정 {est}편" if est else ""
+            label = f"{c} {grade_name(g)} {n}편{est_txt}"
+            tds.append(
+                f'<td><button type="button" class="cellbtn" data-cat="{esc(c)}" data-grade="{g}" '
+                f'aria-pressed="false" aria-label="{esc(label)}" title="{esc(label)}">'
+                f'{dot(n, g)}<span class="n" aria-hidden="true">{n}</span></button></td>')
+        rows.append(f'<tr><th scope="row">{esc(c)}</th>{"".join(tds)}'
+                    f'<td class="tot">{row_tot[c]}</td></tr>')
+    foot = []
+    for g in keys:
+        n = col_tot.get(g, 0)
+        est = col_est.get(g, 0)
+        est_txt = f", 그중 추정 {est}편" if est else ""
+        label = f"전체 논문 {grade_name(g)} {n}편{est_txt}"
+        if n:
+            foot.append(f'<td><button type="button" class="cellbtn colbtn" data-cat="all" data-grade="{g}" '
+                        f'aria-pressed="false" aria-label="{esc(label)}" title="{esc(label)}">'
+                        f'<span class="n">{n}</span></button></td>')
+        else:
+            foot.append('<td><span class="nil" aria-label="0편">·</span></td>')
+    return (f'<thead><tr><th scope="col" class="corner">주제</th>{head}<th scope="col" class="tot">합계</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody>'
+            f'<tfoot><tr><th scope="row">논문 수</th>{"".join(foot)}<td class="tot">{len(articles)}</td></tr></tfoot>')
 
 
 def build():
@@ -197,41 +285,46 @@ def build():
         for c in a.get("categories") or ["기타"]:
             cat_counts[c] += 1
     group_counts = Counter(ev_group(a.get("evidence", "기타")) for a in articles)
-
-    grade_counts, grade_est = Counter(), Counter()
-    for a in articles:
-        mark, rank, state = grade_of(a.get("evidence", "기타"))
-        key = "미상" if state == "none" else str(rank)
-        grade_counts[key] += 1
-        if state == "est":
-            grade_est[key] += 1
+    grade_counts = Counter(grade_key_of(a.get("evidence", "기타")) for a in articles)
 
     years = Counter(a.get("year", "") for a in articles if a.get("year"))
     year_stats = ", ".join(f"{y}년 {n}편" for y, n in sorted(years.items(), reverse=True)[:6])
 
-    board_rows = []
-    for key, desc in GRADE_KEY:
-        n = grade_counts.get(key, 0)
-        est = grade_est.get(key, 0)
-        est_html = f'<span class="b-est">추정 {est}</span>' if est else ""
-        state = "none" if key == "미상" else "solid"
-        top = " g-top" if key == "1" else ""
-        mark = "–" if key == "미상" else key
-        name = "등급 미상" if key == "미상" else f"{key}급"
-        board_rows.append(
-            f'<tr><th scope="row"><span class="grade g-{state}{top}" aria-hidden="true">{mark}</span>'
-            f'<span class="sr">{name}</span></th><td class="b-desc">{desc}</td>'
-            f'<td class="b-n"><b>{n}</b>편{est_html}</td></tr>'
-        )
-    board_html = "\n".join(board_rows)
+    # 등급 기준표(읽는 법)
+    key_rows = []
+    for k, desc in GRADE_KEY:
+        key_rows.append(
+            f'<li>{meter(k)}<span class="k-name">{grade_name(k)}</span>'
+            f'<span class="k-desc">{esc(desc)}</span><span class="k-n">{grade_counts.get(k, 0)}</span></li>')
+    key_html = "".join(key_rows)
 
-    cat_btns = [f'<button type="button" class="opt" data-cat="all" aria-pressed="true"><span class="sw sw-all" aria-hidden="true"></span>'
+    # 접힌 지도 요약 줄(휴대폰): 전체 등급 분포 막대
+    dist_parts, dist_lbl = [], []
+    for k, _ in GRADE_KEY:
+        n = grade_counts.get(k, 0)
+        if n:
+            dist_parts.append(f'<i style="flex-grow:{n};--gc:var(--g{k})"></i>')
+            dist_lbl.append(f"{grade_name(k)} {n}편")
+    dist_html = (f'<span class="dist" role="img" aria-label="전체 등급 분포: {esc(", ".join(dist_lbl))}">'
+                 f'{"".join(dist_parts)}</span>')
+
+    # 필터: 근거 등급
+    gr_btns = [f'<button type="button" class="opt" data-grade="all" aria-pressed="true">'
+               f'<span class="o-name">전체 등급</span><span class="cnt">{total}</span></button>']
+    for k, _ in GRADE_KEY:
+        if grade_counts.get(k):
+            gr_btns.append(
+                f'<button type="button" class="opt" data-grade="{k}" aria-pressed="false">{meter(k)}'
+                f'<span class="o-name">{grade_name(k)}</span><span class="cnt">{grade_counts[k]}</span></button>')
+    grade_html = "".join(gr_btns)
+
+    cat_btns = [f'<button type="button" class="opt" data-cat="all" aria-pressed="true">'
                 f'<span class="o-name">전체 주제</span><span class="cnt">{total}</span></button>']
     for c in CATEGORY_META:
         if cat_counts.get(c):
             cat_btns.append(
-                f'<button type="button" class="opt" data-cat="{esc(c)}" aria-pressed="false" style="--c:{cat_color(c)}">'
-                f'<span class="sw" aria-hidden="true"></span><span class="o-name">{esc(c)}</span><span class="cnt">{cat_counts[c]}</span></button>'
+                f'<button type="button" class="opt" data-cat="{esc(c)}" aria-pressed="false">'
+                f'<span class="o-name">{esc(c)}</span><span class="cnt">{cat_counts[c]}</span></button>'
             )
     filter_html = "".join(cat_btns)
 
@@ -246,18 +339,23 @@ def build():
     cards_html = "\n".join(card(a, i) for i, a in enumerate(articles))
 
     html_doc = (TEMPLATE
-        .replace("__TITLE__", "사우나 사이언스 허브 — 증거 기반 사우나 연구 아카이브")
-        .replace("__DESC__", esc("사우나의 과학적 근거: 심혈관, 사망률, 인지, 대사, 회복, 정신건강 등 PubMed 기반 peer-reviewed 연구 및 임상시험 한눈에 보기."))
+        .replace("__TITLE__", "사우나 사이언스 허브 — 근거 등급으로 읽는 사우나 연구")
+        .replace("__DESC__", esc("사우나·온열요법 PubMed 논문을 매일 모아 한국어로 옮기고 연구 설계에 따라 근거 등급을 매긴 아카이브. 심혈관, 사망률, 인지, 대사, 회복, 정신건강 주제별로 찾아보기."))
         .replace("__TOTAL__", str(total))
         .replace("__CLINICAL__", str(clinical))
         .replace("__NCAT__", str(len(cat_counts)))
         .replace("__UPDATED__", esc(updated))
-        .replace("__YEARSTATS__", esc(year_stats) or "—")
-        .replace("__BOARD__", board_html)
+        .replace("__YEARSTATS__", esc(year_stats) or "없음")
+        .replace("__MAP__", evidence_map(articles))
+        .replace("__DIST__", dist_html)
+        .replace("__KEY__", key_html)
+        .replace("__GRADE_FILTERS__", grade_html)
         .replace("__FILTERS__", filter_html)
         .replace("__EVIDENCE_FILTERS__", ev_html)
         .replace("__REPO__", REPO_URL)
         .replace("__ICON_EXT__", ICON_EXT)
+        .replace("__ICON_CHEV__", ICON_CHEV)
+        .replace("__ICON_X__", ICON_X)
         .replace("__CARDS__", cards_html)
         .replace("__EMPTY_HIDDEN__", "" if total == 0 else " hidden"))
 
@@ -277,8 +375,9 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:description" content="__DESC__">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1b1f22">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231b1f22'/%3E%3Ctext x='16' y='24' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23f2b33d'%3E1%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffffff'/%3E%3Crect x='5' y='19' width='4' height='7' rx='1' fill='%231b64be'/%3E%3Crect x='11' y='15' width='4' height='11' rx='1' fill='%231b64be'/%3E%3Crect x='17' y='11' width='4' height='15' rx='1' fill='%231b64be'/%3E%3Crect x='23' y='7' width='4' height='19' rx='1' fill='%23c9ced6'/%3E%3C/svg%3E">
 <script>
 /* 첫 페인트 전에 테마·언어 적용(깜빡임 방지): 저장값 > 시스템 설정 */
 (function(){var d=document.documentElement,t=null,l=null;
@@ -286,341 +385,429 @@ try{t=localStorage.getItem('ssh-theme');l=localStorage.getItem('ssh-lang');}catc
 if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
 d.setAttribute('data-theme',t);d.setAttribute('data-lang',l==='en'?'en':'ko');})();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&text=%EC%82%AC%EC%9A%B0%EB%82%98%20%EC%9D%B4%EC%96%B8%EC%8A%A4%ED%97%88%EB%B8%8C&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* 색 규칙: 바탕·글자는 무채색, 파랑 한 가지의 진하기 = 근거 등급(진할수록 강한 근거). 주제에는 색을 쓰지 않는다. */
 :root{
-  --ground:#f5f6f3; --panel:#ffffff; --ink:#14181b; --ink2:#4a5258; --rule:#d3d8d5; --rule2:#e6e9e6;
-  --accent:#a93d0e; --focus:#a93d0e; --mark:#ffe08a; --hover:#eceeea;
-  --board:#1b1f22; --board-ink:#ecebe6; --board-ink2:#aeb3b1; --board-rule:#343a3e; --amber:#f2b33d;
-  --num:"Barlow Semi Condensed","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
-  --shadow:0 1px 2px rgba(20,24,27,.06),0 8px 24px rgba(20,24,27,.08);
+  --bg:#ffffff; --bg2:#f6f7f9; --surface:#ffffff; --raised:#f0f2f5; --hover:#f4f5f7;
+  --line:rgba(17,24,39,.11); --line2:rgba(17,24,39,.07);
+  --ink:#111827; --ink2:#4b5565; --ink3:#626b7d;
+  --accent:#1757ac; --accent-strong:#0f4a96; --on-accent:#ffffff; --focus:#1b64be; --mark:#ffec99;
+  --g1:#0f4a96; --g2:#1b64be; --g3:#2f80e4; --g4:#5fa3ee; --g5:#8fbff3; --gnone:#c6ccd5; --track:#e3e7ec;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-pop:0 12px 32px rgba(17,24,39,.14),0 2px 6px rgba(17,24,39,.06);
+  --top:64px;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --ground:#121517; --panel:#191d20; --ink:#e7e9e6; --ink2:#a3abae; --rule:#30373b; --rule2:#252b2e;
-  --accent:#f0905f; --focus:#f2b33d; --mark:#6b5212; --hover:#1f2427;
-  --board:#1f2529; --board-ink:#ecebe6; --board-ink2:#a8adab; --board-rule:#2a2f32;
-  --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4);
+  --bg:#111318; --bg2:#15181e; --surface:#171a20; --raised:#20242c; --hover:#1b1f26;
+  --line:rgba(238,240,245,.12); --line2:rgba(238,240,245,.07);
+  --ink:#eef0f5; --ink2:#b3b9c6; --ink3:#9299a8;
+  --accent:#8fbff3; --accent-strong:#b6d5f8; --on-accent:#0b1a33; --focus:#8fbff3; --mark:#5c4a0e;
+  --g1:#cce3fd; --g2:#9dc8f7; --g3:#6aabf1; --g4:#3a8ae6; --g5:#2366b8; --gnone:#4b515c; --track:#2a2f38;
+  --shadow-pop:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0;padding:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
-html{scrollbar-color:var(--rule) var(--ground)}
-body{font-family:var(--sans);background:var(--ground);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
-::selection{background:var(--amber);color:#14181b}
-a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 16px);scrollbar-color:var(--line) var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;font-feature-settings:"ss06"}
+::selection{background:var(--g5);color:#0b1a33}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
-.ic{width:14px;height:14px;flex:none;vertical-align:-2px}
-.skip{position:absolute;left:12px;top:-60px;background:var(--amber);color:#14181b;padding:10px 14px;font-weight:700;z-index:50;border-radius:4px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.ic{width:16px;height:16px;flex:none}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:600;z-index:60;border-radius:8px}
 .skip:focus{top:12px}
+.num{font-variant-numeric:tabular-nums}
 
-/* ── 안내판(마스트헤드): 역 출발 안내판처럼 등급표가 먼저 읽힌다 ── */
-.board{background:var(--board);color:var(--board-ink);border-bottom:1px solid var(--board-rule)}
-.runhead{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--board-rule);padding:10px 0;font-size:.875rem;color:var(--board-ink2)}
-.runhead .src b{color:var(--board-ink);font-weight:600}
-.runhead time{white-space:nowrap;font-family:var(--num);font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:1rem}
-.tools{margin-left:auto;display:flex;gap:8px}
-.tbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--board-rule);border-radius:6px;background:transparent;color:var(--board-ink);cursor:pointer;font-size:.875rem;transition:background-color .15s,border-color .15s}
-.tbtn:hover{background:#262c30;border-color:#4a5157}
-.tbtn svg{width:16px;height:16px}
-.mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px 56px;padding:44px 0 48px;align-items:start}
-.mast h1{font-family:"Gothic A1",var(--sans);font-weight:800;font-size:3rem;line-height:1.1;letter-spacing:-.03em;color:#fff}
-.dek{margin-top:16px;max-width:34em;color:var(--board-ink2);font-size:1.0625rem;line-height:1.7}
-.dek b{color:var(--board-ink);font-weight:600}
-.nw{white-space:nowrap}
-.legend-h{text-wrap:balance;margin-top:28px;font-weight:600;color:var(--board-ink);font-size:.9375rem}
-.keytbl{width:100%;border-collapse:collapse;font-size:.9375rem}
-.keytbl caption{text-align:left;font-weight:700;color:var(--board-ink);padding-bottom:10px;font-size:1rem}
-.keytbl thead th{font-size:.8125rem;font-weight:400;color:var(--board-ink2);padding:0 0 6px;width:auto}
-.keytbl thead tr{border-top:0}
-.keytbl tr{border-top:1px solid var(--board-rule)}
-.keytbl tr:last-child{border-bottom:1px solid var(--board-rule)}
-.keytbl th,.keytbl td{padding:8px 0;vertical-align:middle;text-align:left;font-weight:400}
-.keytbl th{white-space:nowrap;width:1%;padding-right:16px}
-.keytbl th .grade{display:inline-flex;vertical-align:middle}
-.b-desc{color:var(--board-ink);padding-right:16px}
-.b-n{white-space:nowrap;text-align:right!important;color:var(--board-ink2)}
-.b-n b{font-family:var(--num);font-weight:700;font-size:1.25rem;color:var(--amber);font-variant-numeric:tabular-nums;margin-right:2px}
-.b-est{display:block;font-size:.75rem;line-height:1.2;color:var(--board-ink2)}
-.legend{display:grid;grid-template-columns:repeat(2,max-content);gap:10px 28px;margin-top:12px;font-size:.875rem;color:var(--board-ink2)}
-.legend>span{display:inline-flex;align-items:center;gap:10px}
-.legend .grade{width:26px;height:26px;font-size:.9375rem}
-.board .grade.g-solid{border-color:var(--board-ink2);color:var(--board-ink)}
-.board .grade.g-none{color:var(--board-ink2);border-color:var(--board-rule)}
-.board .grade.g-est{border-color:var(--board-ink2);color:var(--board-ink)}
+/* ── 근거 막대: 다섯 칸, 채운 칸이 많을수록 강한 근거 ── */
+.meter{display:inline-flex;gap:2px;flex:none;vertical-align:middle}
+.meter i{display:block;width:8px;height:12px;border-radius:2px;background:var(--track)}
+.meter.g1{--gc:var(--g1)} .meter.g2{--gc:var(--g2)} .meter.g3{--gc:var(--g3)} .meter.g4{--gc:var(--g4)} .meter.g5{--gc:var(--g5)} .meter.gnone{--gc:var(--gnone)}
+.meter.f1 i:nth-child(-n+1),.meter.f2 i:nth-child(-n+2),.meter.f3 i:nth-child(-n+3),.meter.f4 i:nth-child(-n+4),.meter.f5 i:nth-child(-n+5){background:var(--gc)}
+/* 키워드 추정: 채운 칸을 테두리만 — 출판 유형으로 확인된 등급과 구분 */
+.meter.est.f1 i:nth-child(-n+1),.meter.est.f2 i:nth-child(-n+2),.meter.est.f3 i:nth-child(-n+3),.meter.est.f4 i:nth-child(-n+4),.meter.est.f5 i:nth-child(-n+5){background:transparent;box-shadow:inset 0 0 0 1.5px var(--gc)}
 
-/* ── 등급 상자: 승강장 번호판 ── */
-.grade{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:4px;font-family:var(--num);font-weight:700;font-size:1.5rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;flex:none}
-.grade.g-est{border-style:dashed}
-.grade.g-none{border-color:var(--rule);color:var(--ink2)}
-.grade.g-top,.board .grade.g-top{background:var(--amber);border-color:var(--amber);color:#14181b}
-.grade.g-top{border-color:#c98a12}
-.keytbl .grade{width:34px;height:34px;font-size:1.25rem}
-
-/* ── 본문 레이아웃: 왼쪽 색인(필터) + 오른쪽 시간표(목록) ── */
-.layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:48px;padding-top:32px;padding-bottom:72px}
-.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:16px 4px 24px 0;scrollbar-width:thin}
-.searchbox{position:relative}
-.searchbox svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
-.search{caret-color:var(--accent);width:100%;height:46px;padding:0 12px 0 40px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);font-size:1rem;transition:border-color .15s}
+/* ── 상단 바: 이름 · 검색 · 보기 설정 ── */
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,560px) 1fr;align-items:center;gap:24px;height:var(--top)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.brand svg{width:22px;height:22px;flex:none}
+.searchrow{display:flex;gap:8px;min-width:0}
+.searchbox{position:relative;flex:1;min-width:0}
+.searchbox svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.search{width:100%;height:40px;padding:0 12px 0 40px;border:1px solid var(--line);border-radius:10px;background:var(--raised);font-size:15px;transition:border-color .15s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease)}
+.search::placeholder{color:var(--ink3);opacity:1}
+.search:hover{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.search:focus{outline:none;background:var(--surface);border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent)}
 input[type=search]::-webkit-search-cancel-button{filter:grayscale(1);cursor:pointer}
-.search::placeholder{color:var(--ink2);opacity:1}
-.search:hover{border-color:var(--ink2)}
-.search:focus{outline:none;border-color:var(--ink)}
-.search:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.fbtn-toggle{display:none}
-.panel{margin-top:20px}
-.grp+.grp{margin-top:22px}
-.grp h2{font-size:.875rem;font-weight:700;color:var(--ink);padding-bottom:8px;border-bottom:1.5px solid var(--ink);margin-bottom:4px;display:flex;justify-content:space-between;align-items:baseline}
-.grp h2 small{font-weight:400;color:var(--ink2);font-size:.8125rem}
-.sortsel{width:100%;height:44px;padding:0 36px 0 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23737b80' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/14px;appearance:none;-webkit-appearance:none;cursor:pointer;font-size:.9375rem;margin-top:8px}
-.sortsel:hover{border-color:var(--ink2)}
-.opts{display:flex;flex-direction:column}
-.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:4px;background:none;cursor:pointer;text-align:left;font-size:.9375rem;transition:background-color .15s}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:3px 6px;background:var(--surface);pointer-events:none}
+.search:focus ~ .kbd,.search:not(:placeholder-shown) ~ .kbd{display:none}
+.tools{display:flex;justify-content:flex-end;gap:4px}
+.tbtn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer;font-size:14px;font-weight:500;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tbtn:hover{background:var(--raised);color:var(--ink)}
+.tbtn svg{width:18px;height:18px}
+.fbtn{display:none}
+
+/* ── 개요: 설명 + 등급 기준 | 주제 × 근거 등급 지도 ── */
+.overview{background:var(--bg2);border-bottom:1px solid var(--line2)}
+.overview .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding-top:40px;padding-bottom:40px;align-items:start}
+.intro h1{font-size:28px;line-height:1.3;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+.lede{margin-top:12px;color:var(--ink2);font-size:16px;line-height:1.65;max-width:34em}
+.stamp{margin-top:12px;font-size:14px;color:var(--ink3)}
+.stamp time{color:var(--ink2);font-variant-numeric:tabular-nums}
+.keybox{margin-top:32px}
+.keybox summary{list-style:none;cursor:default;display:flex;align-items:center;justify-content:space-between}
+.keybox summary::-webkit-details-marker{display:none}
+.keyh{font-size:14px;font-weight:600;color:var(--ink)}
+.dist{display:none}
+.key{list-style:none;margin-top:8px;border-top:1px solid var(--line)}
+.key li{display:grid;grid-template-columns:48px 64px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:36px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.k-name{font-weight:600}
+.k-desc{color:var(--ink2);line-height:1.45}
+.k-n{color:var(--ink3);font-variant-numeric:tabular-nums;text-align:right;min-width:2ch}
+.keynote{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.5}
+.how{margin-top:20px}
+.how summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600;color:var(--accent);list-style:none;border-radius:6px}
+.how summary::-webkit-details-marker{display:none}
+.how summary:hover{text-decoration:underline;text-underline-offset:.22em}
+.how .chev{transition:transform .2s var(--ease)}
+.how[open] .chev{transform:rotate(180deg)}
+.how ul{margin-top:8px;padding-left:18px;color:var(--ink2);font-size:14px;line-height:1.65;max-width:62ch}
+.how li{margin:6px 0}
+.how li b{color:var(--ink);font-weight:600}
+.how a{color:var(--accent)}
+
+.mapcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 20px 12px}
+.mapcard summary{list-style:none;cursor:default}
+.mapcard summary::-webkit-details-marker{display:none}
+.maph{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.maph h2{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.mapsub{font-size:13px;color:var(--ink3)}
+.maptoggle{display:none}
+.maptoggle .chev{transition:transform .2s var(--ease)}
+.gm{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;table-layout:fixed}
+.gm th,.gm td{padding:0;text-align:center;font-weight:400;height:40px}
+.gm thead th{font-size:13px;color:var(--ink2);height:32px;vertical-align:bottom;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.gm .corner{text-align:left;width:88px}
+.gm tbody th,.gm tfoot th{text-align:left;color:var(--ink);font-size:14px;white-space:nowrap}
+.gm tbody tr+tr th,.gm tbody tr+tr td{border-top:1px solid var(--line2)}
+.gm tfoot th,.gm tfoot td{border-top:1px solid var(--line);font-weight:600}
+.gm tfoot th{font-weight:600;color:var(--ink2);font-size:13px}
+.gm .tot{width:48px;text-align:right;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:13px}
+.gm thead .tot{color:var(--ink2)}
+.h-short{display:none}
+.cellbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;border:0;border-radius:8px;background:none;cursor:pointer;transition:background-color .15s var(--ease)}
+.cellbtn:hover{background:var(--hover)}
+.cellbtn[aria-pressed="true"]{background:var(--raised);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cellbtn .n{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink2);min-width:2ch;text-align:left}
+.colbtn .n{color:var(--ink);font-weight:600;text-align:center}
+.dot{display:block;flex:none;width:calc(6px + 20px * var(--d));height:calc(6px + 20px * var(--d));border-radius:50%;background:var(--gc)}
+.dot.g1{--gc:var(--g1)} .dot.g2{--gc:var(--g2)} .dot.g3{--gc:var(--g3)} .dot.g4{--gc:var(--g4)} .dot.g5{--gc:var(--g5)} .dot.gnone{--gc:var(--gnone)}
+.nil{color:var(--ink3);opacity:.6}
+.mapfoot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--ink3);line-height:1.5}
+.mapfoot .lg{display:inline-flex;align-items:center;gap:6px}
+.lgdots{display:inline-flex;align-items:center;gap:3px}
+.lgdots i{display:block;border-radius:50%;background:var(--ink3)}
+
+/* ── 본문: 왼쪽 필터 | 오른쪽 결과 목록 ── */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-top:24px;padding-bottom:80px}
+.side{position:sticky;top:var(--top);align-self:start;max-height:calc(100vh - var(--top));overflow:auto;padding:8px 8px 24px 0;scrollbar-width:thin}
+.sheet-head,.sheet-foot,.scrim{display:none}
+.grp+.grp{margin-top:24px}
+.grp h2{font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 4px 8px}
+.opts{display:flex;flex-direction:column;gap:2px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;font-size:15px;color:var(--ink);transition:background-color .15s var(--ease)}
 .opt:hover{background:var(--hover)}
 .opt .o-name{flex:1}
-.opt .cnt{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:.9375rem}
-.sw{width:18px;height:10px;border-radius:999px;background:var(--c);flex:none}
-.sw-all{background:none;border:1.5px solid var(--ink2)}
-.opt[aria-pressed="true"]{background:var(--ink);color:var(--ground);font-weight:600}
-.opt[aria-pressed="true"] .cnt{color:var(--ground)}
-.opt[aria-pressed="true"] .sw-all{border-color:var(--ground)}
-.opt[aria-pressed="true"] .sw{box-shadow:0 0 0 1.5px var(--ground)}
+.opt .cnt{font-variant-numeric:tabular-nums;color:var(--ink3);font-size:13px}
+.opt .meter i{width:6px;height:10px}
+.opt[aria-pressed="true"]{background:var(--raised);font-weight:600}
+.opt[aria-pressed="true"] .cnt{color:var(--ink)}
 
-.listhead{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;padding:16px 0 14px;border-bottom:2px solid var(--ink)}
-.listhead h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
-.count{font-size:.9375rem;color:var(--ink2)}
-.count b{font-family:var(--num);font-weight:700;color:var(--ink);font-size:1.125rem;font-variant-numeric:tabular-nums}
-.reset{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;min-height:32px;font-size:.9375rem}
-.reset:hover{text-decoration-thickness:2px}
-.cols{display:grid;grid-template-columns:64px 44px minmax(0,1fr);gap:20px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.8125rem;color:var(--ink2)}
+.results{min-width:0}
+.bar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;min-height:48px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bar h2{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.count{font-size:15px;color:var(--ink2)}
+.count b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.sortwrap{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.sortsel{height:36px;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23808899' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center/14px;appearance:none;-webkit-appearance:none;cursor:pointer;font-size:14px;color:var(--ink)}
+.sortsel:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:14px;color:var(--ink)}
+.chip:hover{background:var(--hover)}
+.chip .ic{color:var(--ink3)}
+.reset{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;min-height:32px;font-size:14px;padding:0 4px;border-radius:6px}
+.reset:hover{text-decoration:underline;text-underline-offset:.22em}
 
-.note{margin:20px 0 4px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
-.note summary{cursor:pointer;font-weight:600;padding:12px 16px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
-.note summary::-webkit-details-marker{display:none}
-.note summary .chev{transition:transform .2s}
-.note[open] summary .chev{transform:rotate(180deg)}
-.note ul{padding:0 20px 16px 36px;color:var(--ink2);font-size:.9375rem;max-width:72ch}
-.note li{margin:6px 0}
-.note li b{color:var(--ink)}
-.note a{color:var(--accent)}
-
-/* ── 목록 한 줄 = 시간표의 한 행 ── */
-.entry{display:grid;grid-template-columns:64px 44px minmax(0,1fr);gap:20px;padding:22px 0 24px;border-bottom:1px solid var(--rule)}
-.when{font-family:var(--num);font-weight:600;font-size:1.25rem;line-height:44px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.design{display:none}
-.meta .ds{color:var(--ink);font-weight:600}
-@media (min-width:901px){.meta .ds+.src{font-weight:500}}
-.entry h3{font-size:1.1875rem;font-weight:700;line-height:1.45;letter-spacing:-.01em;margin-top:4px;text-wrap:pretty}
+/* ── 논문 한 편 ── */
+.entry{display:grid;grid-template-columns:128px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--line2)}
+.ev{padding-top:2px}
+.ev-grade{margin-top:8px;font-size:15px;font-weight:650;line-height:1.3;color:var(--ink)}
+.g-est{margin-left:6px;font-size:12px;font-weight:500;color:var(--ink2);border:1px solid var(--line);border-radius:4px;padding:1px 4px;vertical-align:1px}
+.ev-design{margin-top:2px;font-size:13px;color:var(--ink2);line-height:1.4}
+.src{font-size:13px;color:var(--ink3);line-height:1.5;text-wrap:pretty}
+.src>span{margin-right:8px}
+.src>span:last-child{margin-right:0}
+.src .yr{font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.src .jr{color:var(--ink2)}
+.src .cite{font-variant-numeric:tabular-nums}
+.entry h3{margin-top:4px;font-size:18px;font-weight:600;line-height:1.45;letter-spacing:-.01em;text-wrap:pretty;max-width:46em}
 .entry h3 a{text-decoration:none}
 .entry h3 a:hover .t-main{text-decoration:underline;text-decoration-thickness:1.5px}
-.t-en.t-sub{display:block;font-weight:400;font-size:.9375rem;color:var(--ink2);margin-top:4px;line-height:1.45}
-.lines{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;list-style:none}
-.line{font-size:.8125rem;font-weight:600;line-height:1;color:#fff;background:var(--c);padding:5px 10px;border-radius:999px}
-.abs{position:relative;margin-top:12px;max-width:72ch;font-size:1rem;line-height:1.75;color:var(--ink)}
+.t-en.t-sub{display:block;margin-top:4px;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink3);letter-spacing:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;list-style:none}
+.tags li{font-size:13px;line-height:1;color:var(--ink2);background:var(--raised);padding:5px 8px;border-radius:6px}
+.abs{margin-top:12px;max-width:44em;text-wrap:pretty;font-size:15px;line-height:1.7;color:var(--ink)}
 .abs p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .abs.open p{display:block;-webkit-line-clamp:unset}
 .abs .t-en{display:none}
 [data-lang="en"] .t-ko{display:none}
 [data-lang="en"] .abs .t-en,.abs .t-en:only-child{display:inline}
 [data-lang="en"] .t-en.t-sub{font-size:inherit;font-weight:inherit;color:inherit;margin-top:0;line-height:inherit}
-.abs-btn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:40px;padding:0 2px;border:0;background:none;color:var(--accent);font-weight:600;font-size:.9375rem;cursor:pointer}
-.abs-btn:hover .abs-lbl{text-decoration:underline;text-underline-offset:.2em}
-.abs-btn .chev{transition:transform .2s}
+.abs-none{margin-top:12px;font-size:14px;color:var(--ink3)}
+.foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.abs-btn{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 8px;margin-left:-8px;border:0;border-radius:8px;background:none;color:var(--accent);font-weight:600;font-size:14px;cursor:pointer;transition:background-color .15s var(--ease)}
+.abs-btn:hover{background:var(--hover)}
+.abs-btn .chev{transition:transform .2s var(--ease)}
 .abs-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.abs-none{margin-top:10px;font-size:.9375rem;color:var(--ink2)}
-.meta{margin-top:10px;font-size:.875rem;color:var(--ink2);line-height:1.55}
-.meta .src{color:var(--ink);font-weight:600}
-.meta .cite{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;margin-left:4px}
-.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
-.lk{display:inline-flex;align-items:center;gap:5px;min-height:36px;font-size:.875rem;font-weight:600;color:var(--accent);text-decoration:none}
-.lk:hover{text-decoration:underline}
+.au{font-size:13px;color:var(--ink3);flex:1;min-width:12em;text-wrap:pretty}
+.links{display:flex;gap:4px 16px;margin-left:auto}
+.lk{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:500;color:var(--accent);text-decoration:none;font-variant-numeric:tabular-nums;border-radius:6px}
+.lk:hover{text-decoration:underline;text-underline-offset:.22em}
+.lk .ic{width:14px;height:14px}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 
-.nores{padding:56px 0;text-align:center;color:var(--ink2)}
-.nores p:first-child{font-size:1.125rem;color:var(--ink);font-weight:600;margin-bottom:6px}
-.nores .reset{margin-top:10px;min-height:44px}
-.yearline{margin-top:28px;font-size:.875rem;color:var(--ink2)}
+.nores{padding:64px 0;text-align:center;color:var(--ink2)}
+.nores .nr-h{font-size:18px;color:var(--ink);font-weight:600;margin-bottom:4px}
+.nores .reset{margin-top:16px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.yearline{margin-top:32px;font-size:13px;color:var(--ink3)}
 
-.totop{position:fixed;right:20px;bottom:20px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--shadow);z-index:30;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}
-.totop.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
-.totop svg{width:20px;height:20px}
+.totop{position:fixed;right:24px;bottom:24px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:var(--shadow-pop);z-index:30;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s}
+.totop.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.totop svg{width:18px;height:18px}
 
-footer{background:var(--board);color:var(--board-ink2);font-size:.875rem;line-height:1.7}
-footer .wrap{padding-top:28px;padding-bottom:36px;display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
-footer a{color:var(--board-ink)}
-footer p{max-width:60ch}
+footer{border-top:1px solid var(--line);background:var(--bg2);color:var(--ink2);font-size:14px;line-height:1.7}
+footer .wrap{padding-top:32px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer a{color:var(--ink)}
+footer p{max-width:62ch}
 
-@media (max-width:1100px){
-  .mast{grid-template-columns:1fr;gap:32px}
-  .keytbl{max-width:640px}
+@media (max-width:1080px){
+  .overview .wrap{grid-template-columns:1fr;gap:32px}
+  .intro{max-width:640px}
 }
 @media (max-width:900px){
+  :root{--top:56px}
   .wrap{padding:0 20px}
-  html{scroll-padding-top:80px}
-  .layout{display:block;padding-top:0}
-  .side{position:sticky;top:0;z-index:20;max-height:none;overflow:visible;background:var(--ground);margin:0 -20px;padding:10px 20px;border-bottom:1px solid var(--rule)}
-  .side-row{display:flex;gap:8px}
-  .searchbox{flex:1}
-  .fbtn-toggle{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer;font-weight:600;font-size:.9375rem;white-space:nowrap}
-  .fbtn-toggle[aria-expanded="true"]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
-  .fbtn-toggle .badge{font-family:var(--num);font-weight:700;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:.8125rem;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
-  .fbtn-toggle .badge[hidden]{display:none}
-  .panel{display:none;margin-top:12px;max-height:calc(100vh - 140px);overflow:auto;padding-bottom:6px}
-  .side.open .panel{display:block}
-  .opts{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .opt{width:auto;min-height:44px;border:1.5px solid var(--rule);border-radius:6px;padding:6px 12px;gap:8px}
-  .opt[aria-pressed="true"]{border-color:var(--ink)}
-  .grp h2{border-bottom-width:1px}
-  .mast{padding:28px 0 32px}
-  .mast h1{font-size:2.125rem}
-  .dek{font-size:1rem}
-  .listhead{padding-top:20px}
-  .cols{display:none}
-  .entry{grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:20px 0 22px}
-  .when{display:none}
-  .design{display:block;font-size:.875rem;color:var(--ink2);line-height:1.4;padding-top:1px}
-  .yr-m{font-family:var(--num);font-weight:600;color:var(--ink);font-size:1.0625rem;margin-right:6px}
-  .meta .ds{display:none}
-  .body{display:contents}
-  .design{grid-column:2;align-self:center}
-  .entry h3,.lines,.abs,.abs-btn,.abs-none,.meta,.links{grid-column:1 / -1}
-  .abs-btn{justify-self:start;min-height:44px}
-  .lk{min-height:44px}
-  .links{gap:0 20px;margin-top:0}
-  .entry h3{font-size:1.125rem;margin-top:8px}
-}
-@media (max-width:560px){
-  .runhead{flex-wrap:nowrap;gap:12px}
-  .runhead .rh-opt{display:none}
-  .tools{margin-left:auto;gap:6px}
+  /* 상단: 이름·설정 줄은 스크롤로 사라지고 검색 줄만 붙어 있다 */
+  .top{top:-52px}
+  .top .wrap{grid-template-columns:1fr auto;grid-template-areas:"brand tools" "search search";height:auto;gap:0 8px;padding-top:4px;padding-bottom:8px}
+  .brand{grid-area:brand;height:48px;font-size:16px}
+  .tools{grid-area:tools}
+  .searchrow{grid-area:search}
+  .search{height:44px;font-size:16px}
+  .kbd{display:none}
   .tbtn{width:44px;height:44px;padding:0;justify-content:center}
-  .tbtn svg{width:18px;height:18px}
   .tbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .legend .lg-x{display:none}
-  .keytbl .b-desc{font-size:.875rem;line-height:1.45}
-  .keytbl th,.keytbl td{padding:6px 0}
-  .keytbl th{padding-right:12px}
-  .keytbl .b-desc{padding-right:10px}
-  .legend{grid-template-columns:1fr;gap:6px;font-size:.8125rem}
-  .legend .grade{width:22px;height:22px;font-size:.8125rem}
-  .legend-h{margin-top:14px}
-  .keytbl .grade{width:28px;height:28px;font-size:1.0625rem}
-  .mast{padding:20px 0 20px;gap:18px}
-  .dek{margin-top:10px;font-size:.9375rem;line-height:1.6}
-  .mast h1{font-size:1.875rem}
+  .fbtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+  .fbtn .badge{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-variant-numeric:tabular-nums}
+  .overview .wrap{padding-top:24px;padding-bottom:24px;gap:20px}
+  .intro h1{font-size:22px}
+  .lede{font-size:15px;margin-top:8px}
+  .layout{display:block;padding-top:16px}
+  /* 필터: 아래에서 올라오는 시트 */
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:70;max-height:min(84vh,720px);overflow:auto;overscroll-behavior:contain;padding:0 20px;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:var(--shadow-pop);transform:translateY(100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s}
+  .side.open{transform:none;visibility:visible;transition:transform .3s var(--ease)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);padding:12px 0 8px;z-index:1}
+  .sheet-head h2{font-size:17px;font-weight:650}
+  .sheet-close{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:none;color:var(--ink2);cursor:pointer;margin-right:-10px}
+  .sheet-close .ic{width:20px;height:20px}
+  .sheet-foot{display:flex;gap:8px;position:sticky;bottom:0;background:var(--surface);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:20px}
+  .sheet-foot button{height:48px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer}
+  .sheet-reset{padding:0 16px;border:1px solid var(--line);background:var(--surface)}
+  .sheet-done{flex:1;border:0;background:var(--ink);color:var(--bg)}
+  .scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(10,12,16,.42);opacity:0;visibility:hidden;transition:opacity .25s var(--ease),visibility 0s .25s}
+  .scrim.show{opacity:1;visibility:visible;transition:opacity .25s var(--ease)}
+  .grp h2{margin-left:0;font-size:14px;color:var(--ink)}
+  .opts{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .opt{width:auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+  .opt[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink);border-color:transparent}
+  .entry{grid-template-columns:minmax(0,1fr);gap:0;padding:20px 0}
+  .ev{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:0 0 8px}
+  .ev-grade{margin:0;font-size:14px}
+  .ev-design{margin:0;font-size:13px}
+  .ev-design::before{content:"";display:inline-block;width:1px;height:12px;background:var(--line);margin-right:8px;vertical-align:-1px}
+  .entry h3{font-size:17px}
+  .abs-btn,.lk{min-height:44px}
+  .au{flex-basis:100%;order:3;min-width:0}
+  .links{margin-left:0}
+  .bar h2{font-size:18px}
+  .sortsel{height:40px}
+  .chip{height:36px}
+}
+@media (max-width:640px){
+  /* 지도: 휴대폰에서는 접어 두고, 요약 줄에 등급 분포만 */
+  .mapcard{padding:16px 12px 8px;border-radius:14px}
+  .mapcard summary{cursor:pointer;display:block}
+  .maph{flex-wrap:nowrap;align-items:center}
+  .maptoggle{display:inline-flex;align-items:center;justify-content:center;width:24px;color:var(--ink2);min-height:44px}
+  .maptoggle .ic{width:18px;height:18px}
+  .mapcard[open] .maptoggle .chev{transform:rotate(180deg)}
+  .mapsub{display:none}
+  .dist{display:flex;gap:2px;height:8px;margin:4px 0 8px;border-radius:4px;overflow:hidden}
+  .dist i{display:block;min-width:2px;background:var(--gc)}
+  .mapcard[open] .dist{display:none}
+  .keybox{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .keybox summary{cursor:pointer;min-height:48px}
+  .keybox[open] .maptoggle .chev{transform:rotate(180deg)}
+  .keybox .key{border-top:0;margin-top:0}
+  .keybox .keynote{margin-bottom:12px}
+  .how{margin-top:0;border-bottom:1px solid var(--line)}
+  .how summary{display:flex;justify-content:space-between;min-height:48px;color:var(--ink)}
+  .how summary .chev{width:18px;height:18px;color:var(--ink2);margin-right:3px}
+  .how summary:hover{text-decoration:none}
+  .how ul{margin-bottom:12px}
+  .overview .mapcard{margin-top:4px}
+  .sortsel{height:44px}
+  .gm{font-size:13px}
+  .gm .corner{width:76px}
+  .gm tbody th,.gm tfoot th{font-size:13px;white-space:normal;line-height:1.3;padding-right:4px}
+  .gm th,.gm td,.cellbtn{height:44px}
+  .h-full,.cellbtn:not(.colbtn) .n{display:none}
+  .h-short{display:inline}
+  .gm .tot{display:none}
+  .dot{width:calc(6px + 18px * var(--d));height:calc(6px + 18px * var(--d))}
+  .key li{grid-template-columns:44px 56px minmax(0,1fr) auto;font-size:13px}
+  .stamp{font-size:13px}
   footer .wrap{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
-  html{scroll-behavior:auto}
+}
+@media (forced-colors:active){
+  .meter i,.dot{forced-color-adjust:none}
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#list">목록으로 건너뛰기</a>
-<header class="board">
+<header class="top">
   <div class="wrap">
-    <div class="runhead">
-      <span class="src"><b>PubMed</b> 논문 __TOTAL__편 · <span class="rh-opt">매일 자동 수집 · </span><span class="nw">최종 갱신 <time datetime="__UPDATED__">__UPDATED__</time></span></span>
-      <div class="tools">
-        <button type="button" class="tbtn" id="lang" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.6 2.6 2.4 4.6 5 5.5M7.5 3.5c-.6 2.7-2.6 5-5.5 6M9 14l2.5-6 2.5 6M9.8 12h3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>원문 보기</span></button>
-        <button type="button" class="tbtn" id="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor"/></svg><span>다크 모드</span></button>
+    <a class="brand" href="./" aria-label="사우나 사이언스 허브 처음으로"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="13" width="4" height="7" rx="1" fill="var(--g2)"/><rect x="6.5" y="9.5" width="4" height="10.5" rx="1" fill="var(--g2)"/><rect x="12" y="6" width="4" height="14" rx="1" fill="var(--g2)"/><rect x="17.5" y="2" width="3.5" height="18" rx="1" fill="var(--track)"/></svg>사우나 사이언스 허브</a>
+    <div class="searchrow">
+      <div class="searchbox">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="search" class="search" type="search" placeholder="제목, 초록, 저널, 저자 검색" aria-label="논문 검색 (제목·초록·저널·저자)" autocomplete="off" enterkeyhint="search">
+        <span class="kbd" aria-hidden="true">/</span>
       </div>
+      <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="side">필터<span class="badge" id="fbadge" hidden></span></button>
     </div>
-    <div class="mast">
-      <div>
-        <h1>사우나 사이언스 허브</h1>
-        <p class="dek">사우나와 온열요법이 몸에 어떤 영향을 주는지, <b>peer-reviewed 연구</b>만 모아 근거 수준별로 정리했다. 제목과 초록은 기계번역 한국어로 읽고, 원문은 언제든 펼쳐 볼 수 있다.</p>
-        <p class="legend-h">읽는 법 — 상자 속 숫자가 작을수록 근거가 강하다.</p>
-        <p class="legend"><span class="lg-x"><span class="grade g-solid g-top" aria-hidden="true">1</span>가장 강한 근거(1급)</span><span><span class="grade g-solid" aria-hidden="true">3</span>PubMed 출판 유형 기준</span><span><span class="grade g-est" aria-hidden="true">3</span>키워드로 추정 · 한 단계 낮춤</span><span class="lg-x"><span class="grade g-none" aria-hidden="true">–</span>등급 미상</span></p>
-      </div>
-      <div>
-        <table class="keytbl">
-          <caption>근거 등급표</caption>
-          <thead><tr><th scope="col">등급</th><th scope="col">연구 설계</th><th scope="col" class="b-n">편수</th></tr></thead>
-          <tbody>
-__BOARD__
-          </tbody>
-        </table>
-      </div>
+    <div class="tools">
+      <button type="button" class="tbtn" id="lang" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.6 2.6 2.4 4.6 5 5.5M7.5 3.5c-.6 2.7-2.6 5-5.5 6M9 14l2.5-6 2.5 6M9.8 12h3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>원문 보기</span></button>
+      <button type="button" class="tbtn" id="dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor"/></svg><span>다크 모드</span></button>
     </div>
   </div>
 </header>
 
-<div class="wrap layout">
-  <aside class="side" id="side" aria-label="검색과 필터">
-    <div class="side-row">
-      <div class="searchbox">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <input id="search" class="search" type="search" placeholder="제목·초록·저널·저자 검색" aria-label="논문 검색 (제목·초록·저널·저자)" autocomplete="off">
-      </div>
-      <button type="button" class="fbtn-toggle" id="fbtn" aria-expanded="false" aria-controls="panel">필터<span class="badge" id="fbadge" hidden></span></button>
+<section class="overview" aria-labelledby="h-intro">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="h-intro">사우나·온열요법 연구 __TOTAL__편을 근거 등급으로</h1>
+      <p class="lede">PubMed에 실린 사우나 연구를 매일 모아 제목과 초록을 한국어로 옮기고, 연구 설계에 따라 1~5등급을 매겼습니다. 막대가 많이 찰수록 믿을 만한 설계입니다.</p>
+      <p class="stamp"><time datetime="__UPDATED__">__UPDATED__</time> 갱신 · 매일 자동 수집</p>
+      <details class="keybox fold-m" id="keybox" open>
+        <summary><h2 class="keyh" id="h-key">등급 기준</h2><span class="maptoggle" aria-hidden="true">__ICON_CHEV__</span></summary>
+        <ul class="key" aria-labelledby="h-key">__KEY__</ul>
+        <p class="keynote"><span class="meter g2 f4 est" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>테두리만 있는 막대는 키워드로 설계를 추정해 한 단계 낮춘 등급입니다.</p>
+      </details>
+      <details class="how">
+        <summary>이 아카이브를 만든 방법__ICON_CHEV__</summary>
+        <ul>
+          <li><b>출처</b>: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>(NCBI)의 peer-reviewed 논문 메타데이터를 키 없는 무료 E-utilities로 매일 수집합니다.</li>
+          <li><b>근거 등급</b>: PubMed 출판 유형(RCT·임상시험·메타분석·코호트 등)을 그대로 1~5등급에 대응시킵니다. 1등급이 가장 높은 근거입니다.</li>
+          <li><b>추정 등급</b>: 출판 유형이 아직 'Journal Article'뿐인 최신 논문은 제목·초록의 설계 키워드(randomized, cohort, cross-sectional 등)로 유형을 추정하고 한 단계 낮춰 표시합니다. 휴리스틱이라 틀릴 수 있으니 원문을 확인하세요. 단서가 없으면 '원저(유형 미표기)·등급 미상'입니다.</li>
+          <li><b>번역</b>: 제목·초록은 기계번역입니다(원문 보기로 전환). 정확한 내용은 원문 링크에서 확인하세요.</li>
+          <li><b>주제 분류</b>: 초록 키워드로 자동 분류합니다. 한 논문이 여러 주제에 들 수 있습니다.</li>
+          <li><b>면책</b>: 교육·정보 목적이며 의학적 조언을 대체하지 않습니다. 사우나 이용은 건강 상태에 따라 전문의와 상담하세요.</li>
+        </ul>
+      </details>
     </div>
-    <div class="panel" id="panel">
-      <div class="grp">
-        <h2><label for="sort">정렬</label></h2>
+    <details class="mapcard fold-m" id="mapcard" open>
+      <summary>
+        <span class="maph"><h2>주제별 근거 지도</h2><span class="mapsub">칸을 누르면 그 논문만 봅니다</span><span class="maptoggle" aria-hidden="true">__ICON_CHEV__</span></span>
+        __DIST__
+      </summary>
+      <table class="gm" id="gm">
+        <caption class="sr">주제와 근거 등급별 논문 수. 한 논문이 여러 주제에 들면 각 주제에 셉니다.</caption>
+        __MAP__
+      </table>
+      <p class="mapfoot"><span class="lg"><span class="lgdots" aria-hidden="true"><i style="width:7px;height:7px"></i><i style="width:12px;height:12px"></i><i style="width:18px;height:18px"></i></span>원 크기는 논문 수</span><span class="lg"><span class="meter g1 f5" aria-hidden="true" style="--gc:var(--g1)"><i></i><i></i><i></i><i></i><i></i></span>색이 진할수록 강한 근거</span><span>한 논문이 여러 주제에 들면 각각 셉니다</span></p>
+    </details>
+    <script>/* 휴대폰에서는 지도를 접어 두고 목록을 먼저 보여 준다. 넓은 화면에서는 늘 펼친 채로 둔다 */
+    (function(){var mq=window.matchMedia&&matchMedia('(max-width:640px)');
+    document.querySelectorAll('.fold-m').forEach(function(m){var s=m.querySelector('summary');
+      if(mq&&mq.matches){m.removeAttribute('open');}
+      else{s.setAttribute('tabindex','-1');}
+      s.addEventListener('click',function(e){if(!(mq&&mq.matches))e.preventDefault();});});})();</script>
+  </div>
+</section>
+
+<div class="wrap layout">
+  <aside class="side" id="side" aria-label="필터">
+    <div class="sheet-head"><h2>필터</h2><button type="button" class="sheet-close" id="sheetClose" aria-label="필터 닫기">__ICON_X__</button></div>
+    <div class="grp">
+      <h2 id="h-grade">근거 등급</h2>
+      <div class="opts" id="gradeFilters" role="group" aria-labelledby="h-grade">__GRADE_FILTERS__</div>
+    </div>
+    <div class="grp">
+      <h2 id="h-cat">주제</h2>
+      <div class="opts" id="catFilters" role="group" aria-labelledby="h-cat">__FILTERS__</div>
+    </div>
+    <div class="grp">
+      <h2 id="h-ev">연구 설계</h2>
+      <div class="opts" id="evFilters" role="group" aria-labelledby="h-ev">__EVIDENCE_FILTERS__</div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="sheet-reset" id="sheetReset">초기화</button><button type="button" class="sheet-done" id="sheetDone"><b id="sheetN">__TOTAL__</b>편 보기</button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="results" id="list" tabindex="-1">
+    <div class="bar">
+      <h2>논문</h2>
+      <p class="count" aria-live="polite"><b id="shown">__TOTAL__</b>편<span id="ofTotal" hidden> / 전체 __TOTAL__편</span></p>
+      <div class="sortwrap"><label for="sort">정렬</label>
         <select class="sortsel" id="sort">
           <option value="latest">최신순</option>
-          <option value="evidence">근거 수준순</option>
+          <option value="evidence">근거 등급순</option>
           <option value="clinical">임상시험 우선</option>
         </select>
       </div>
-      <div class="grp">
-        <h2 id="h-cat">주제</h2>
-        <div class="opts" id="catFilters" role="group" aria-labelledby="h-cat">__FILTERS__</div>
-      </div>
-      <div class="grp">
-        <h2 id="h-ev">연구 설계 <small>근거 등급의 바탕</small></h2>
-        <div class="opts" id="evFilters" role="group" aria-labelledby="h-ev">__EVIDENCE_FILTERS__</div>
-      </div>
     </div>
-  </aside>
-
-  <main id="list" tabindex="-1">
-    <div class="listhead">
-      <h2>연구 목록</h2>
-      <p class="count" aria-live="polite"><b id="shown">__TOTAL__</b> / __TOTAL__편 표시</p>
-      <button type="button" class="reset" id="reset" hidden>필터 초기화</button>
-    </div>
-    <details class="note">
-      <summary>이 아카이브는 어떻게 만들어졌나 (방법론)<svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-      <ul>
-        <li><b>출처</b>: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>(NCBI)의 peer-reviewed 논문 메타데이터. 키 없이 무료 E-utilities로 매일 수집한다.</li>
-        <li><b>근거 수준</b>: 출판 유형별로 RCT·임상시험·메타분석·코호트 등을 라벨링하고 1~5급으로 표시한다(1급=가장 높은 근거). 1급은 진한 상자로 표시한다.</li>
-        <li><b>(추정) 라벨</b>: PubMed 출판 유형이 아직 'Journal Article'뿐인 최신 논문은 제목·초록의 설계 키워드(randomized, cohort, cross-sectional 등)로 유형을 추정해 한 단계 낮춰 표시한다(점선 상자). 휴리스틱이라 틀릴 수 있으니 원문을 확인하라. 단서가 없으면 '원저(유형 미표기)·등급 미상'이다.</li>
-        <li><b>번역</b>: 제목·초록은 기계번역으로 한국어를 제공한다(원문 보기로 전환). 번역 품질은 참고용이며 정확한 내용은 원문 링크를 확인하라.</li>
-        <li><b>주제 분류</b>: 초록 키워드 기반 자동 태깅(심혈관·사망률·인지·대사·호흡기·회복·정신건강·통증·염증).</li>
-        <li><b>면책</b>: 교육·정보 목적이며 의학적 조언을 대체하지 않는다. 사우나 이용은 건강 상태에 따라 전문의와 상담하라.</li>
-      </ul>
-    </details>
-    <div class="cols" aria-hidden="true"><span>연도</span><span>등급</span><span>연구 설계 · 논문</span></div>
+    <div class="chips" id="chips" hidden><span id="chipList" style="display:contents"></span><button type="button" class="reset" id="reset">모두 지우기</button></div>
     <div class="grid" id="grid">
 __CARDS__
     </div>
     <div class="nores" id="nores"__EMPTY_HIDDEN__>
-      <p>조건에 맞는 논문이 없습니다.</p>
-      <p>검색어를 줄이거나 주제·설계 필터를 풀어 보세요.</p>
+      <p class="nr-h">조건에 맞는 논문이 없습니다</p>
+      <p>검색어를 줄이거나 등급·주제·설계 필터를 풀어 보세요.</p>
       <button type="button" class="reset" id="reset2">필터 초기화</button>
     </div>
     <p class="yearline">연도별 분포: __YEARSTATS__</p>
   </main>
 </div>
 
-<button type="button" class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" class="totop" id="totop" aria-label="맨 위로"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <footer>
   <div class="wrap">
-    <p>사우나 사이언스 허브 · <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> 기반 무료·키 없는 자동 수집. 모든 항목은 원논문(PubMed)으로 연결된다. 본 아카이브는 교육·정보 목적이며 의학적 조언을 대체하지 않는다.</p>
+    <p>사우나 사이언스 허브는 <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> 논문을 키 없이 무료로 자동 수집합니다. 모든 항목은 원논문으로 연결됩니다. 교육·정보 목적이며 의학적 조언을 대체하지 않습니다.</p>
     <p><a href="__REPO__" target="_blank" rel="noopener">소스 코드 (GitHub)</a></p>
   </div>
 </footer>
@@ -633,10 +820,14 @@ __CARDS__
   var search = document.getElementById('search');
   var nores = document.getElementById('nores');
   var shownEl = document.getElementById('shown');
+  var ofTotal = document.getElementById('ofTotal');
   var sortSel = document.getElementById('sort');
   var resetBtn = document.getElementById('reset');
+  var chips = document.getElementById('chips'), chipList = document.getElementById('chipList');
   var fbadge = document.getElementById('fbadge');
-  var activeCat = 'all', activeGroup = 'all';
+  var sheetN = document.getElementById('sheetN');
+  var activeCat = 'all', activeGroup = 'all', activeGrade = 'all';
+  var GRADE_NAME = {'1':'1등급','2':'2등급','3':'3등급','4':'4등급','5':'5등급','none':'등급 미상'};
   function norm(s){ return (s||'').toLowerCase(); }
   function toInt(v){ var n=parseInt(v,10); return isNaN(n)?0:n; }
 
@@ -644,7 +835,7 @@ __CARDS__
   cards.forEach(function(c){
     var cats; try { cats = JSON.parse(c.getAttribute('data-cats')||'[]'); } catch(e){ cats = []; }
     c._cats = cats;
-    c._text = norm(c.querySelector('.body').textContent + ' ' + (c.getAttribute('data-authors')||''));
+    c._text = norm(c.querySelector('.body').textContent + ' ' + c.querySelector('.ev-design').textContent + ' ' + (c.getAttribute('data-authors')||''));
   });
 
   function apply() {
@@ -652,7 +843,8 @@ __CARDS__
     var list = cards.filter(function(c){
       var catOk = activeCat==='all' || c._cats.indexOf(activeCat)!==-1;
       var grpOk = activeGroup==='all' || c.getAttribute('data-group')===activeGroup;
-      return catOk && grpOk && (!q || c._text.indexOf(q)!==-1);
+      var grdOk = activeGrade==='all' || c.getAttribute('data-grade')===activeGrade;
+      return catOk && grpOk && grdOk && (!q || c._text.indexOf(q)!==-1);
     });
     var mode = sortSel.value;
     function yr(a,b){ return toInt(b.getAttribute('data-year'))-toInt(a.getAttribute('data-year')) || toInt(a.getAttribute('data-idx'))-toInt(b.getAttribute('data-idx')); }
@@ -664,12 +856,35 @@ __CARDS__
     cards.forEach(function(c){ c.hidden = true; clearHL(c); });
     list.forEach(function(c){ c.hidden = false; grid.appendChild(c); if(q) highlight(c,q); });
     shownEl.textContent = list.length;
+    sheetN.textContent = list.length;
+    ofTotal.hidden = list.length===cards.length;
     nores.hidden = list.length!==0;
-    var nf = (activeCat!=='all'?1:0) + (activeGroup!=='all'?1:0);
-    resetBtn.hidden = !(nf || q);
+    var nf = (activeCat!=='all'?1:0) + (activeGroup!=='all'?1:0) + (activeGrade!=='all'?1:0);
     fbadge.hidden = !nf; fbadge.textContent = nf || '';
+    renderChips(q);
+    syncMap();
     syncURL(q);
-    if(typeof fitAbstracts==='function') fitAbstracts();
+    fitAbstracts();
+  }
+
+  // 적용 중인 조건을 지울 수 있는 칩으로
+  var X = '__ICON_X__';
+  function chip(label, fn){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.setAttribute('aria-label', label + ' 조건 지우기');
+    b.innerHTML = '<span></span>' + X;
+    b.firstChild.textContent = label;
+    b.addEventListener('click', function(){ fn(); apply(); search.focus({preventScroll:true}); });
+    chipList.appendChild(b);
+  }
+  function renderChips(q){
+    chipList.textContent = '';
+    if(q) chip('“' + search.value.trim() + '”', function(){ search.value=''; });
+    if(activeGrade!=='all') chip(GRADE_NAME[activeGrade], function(){ setGrade('all'); });
+    if(activeCat!=='all') chip(activeCat, function(){ setCat('all'); });
+    if(activeGroup!=='all') chip(activeGroup, function(){ setGroup('all'); });
+    chips.hidden = !chipList.childNodes.length;
   }
 
   // 현재 필터/검색을 URL 쿼리에 반영 (공유용)
@@ -679,6 +894,7 @@ __CARDS__
       if(q) p.set('q', q);
       if(activeCat!=='all') p.set('cat', activeCat);
       if(activeGroup!=='all') p.set('grp', activeGroup);
+      if(activeGrade!=='all') p.set('grade', activeGrade);
       if(sortSel.value!=='latest') p.set('sort', sortSel.value);
       var s = p.toString();
       history.replaceState(null, '', s ? (location.pathname+'?'+s) : location.pathname);
@@ -713,49 +929,110 @@ __CARDS__
   }
 
   var timer;
-  search.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(apply, 120); });
-  sortSel.addEventListener('change', apply);
-  function press(sel, btn){
-    document.querySelectorAll(sel).forEach(function(x){ x.setAttribute('aria-pressed', x===btn ? 'true' : 'false'); });
+  // 검색을 시작하면 결과 목록이 화면에 보이도록 내려 준다(개요가 화면을 차지하고 있을 때만)
+  var wasEmpty = !search.value;
+  function revealList(){
+    var list = document.getElementById('list');
+    if(list.getBoundingClientRect().top > window.innerHeight * 0.5){
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+    }
   }
-  function bindFilters(sel, attr, cb){
+  search.addEventListener('input', function(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ apply(); if(wasEmpty && search.value.trim()) revealList(); wasEmpty = !search.value.trim(); }, 120);
+  });
+  sortSel.addEventListener('change', apply);
+  // "/" 키로 검색창으로
+  document.addEventListener('keydown', function(e){
+    if(e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey){
+      var t = e.target, tag = (t && t.tagName) || '';
+      if(tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA' || (t && t.isContentEditable)) return;
+      e.preventDefault(); search.focus();
+    }
+  });
+
+  function press(sel, val, attr){
+    document.querySelectorAll(sel).forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute(attr)===val ? 'true' : 'false'); });
+  }
+  function setCat(v){ activeCat=v; press('#catFilters .opt', v, 'data-cat'); }
+  function setGroup(v){ activeGroup=v; press('#evFilters .opt', v, 'data-group'); }
+  function setGrade(v){ activeGrade=v; press('#gradeFilters .opt', v, 'data-grade'); }
+  function bind(sel, attr, setter){
     document.querySelectorAll(sel).forEach(function(b){
-      b.addEventListener('click', function(){ press(sel, b); cb(b.getAttribute(attr)); apply(); });
+      b.addEventListener('click', function(){ setter(b.getAttribute(attr)); apply(); });
     });
   }
-  bindFilters('#catFilters .opt', 'data-cat', function(v){ activeCat=v; });
-  bindFilters('#evFilters .opt', 'data-group', function(v){ activeGroup=v; });
+  bind('#catFilters .opt', 'data-cat', setCat);
+  bind('#evFilters .opt', 'data-group', setGroup);
+  bind('#gradeFilters .opt', 'data-grade', setGrade);
+
+  // 근거 지도 칸: 주제 + 등급을 한 번에 건다(같은 칸을 다시 누르면 해제)
+  var cells = Array.prototype.slice.call(document.querySelectorAll('#gm .cellbtn'));
+  cells.forEach(function(b){
+    b.addEventListener('click', function(){
+      var c = b.getAttribute('data-cat'), g = b.getAttribute('data-grade');
+      if(b.getAttribute('aria-pressed')==='true'){ setCat('all'); setGrade('all'); }
+      else { setCat(c); setGrade(g); }
+      apply();
+      var list = document.getElementById('list');
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+    });
+  });
+  function syncMap(){
+    cells.forEach(function(b){
+      var on = b.getAttribute('data-cat')===activeCat && b.getAttribute('data-grade')===activeGrade && activeGroup==='all';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function resetAll(){
-    activeCat='all'; activeGroup='all'; search.value='';
-    press('#catFilters .opt', document.querySelector('#catFilters .opt'));
-    press('#evFilters .opt', document.querySelector('#evFilters .opt'));
+    setCat('all'); setGroup('all'); setGrade('all'); search.value='';
     apply();
   }
-  resetBtn.addEventListener('click', resetAll);
+  resetBtn.addEventListener('click', function(){ resetAll(); search.focus({preventScroll:true}); });
   document.getElementById('reset2').addEventListener('click', function(){ resetAll(); search.focus(); });
+  document.getElementById('sheetReset').addEventListener('click', resetAll);
 
-  // 모바일: 필터 패널 열고 닫기
-  var side = document.getElementById('side'), fbtn = document.getElementById('fbtn');
-  fbtn.addEventListener('click', function(){
-    var open = !side.classList.contains('open');
+  // 모바일: 아래에서 올라오는 필터 시트
+  var side = document.getElementById('side'), fbtn = document.getElementById('fbtn'), scrim = document.getElementById('scrim');
+  function sheet(open, back){
     side.classList.toggle('open', open);
+    scrim.classList.toggle('show', open);
     fbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open){ side.setAttribute('role','dialog'); side.setAttribute('aria-modal','true'); setTimeout(function(){ var f = side.querySelector('[aria-pressed="true"]'); if(f) f.focus({preventScroll:true}); }, 50); }
+    else { side.removeAttribute('role'); side.removeAttribute('aria-modal'); if(back) fbtn.focus(); }
+  }
+  fbtn.addEventListener('click', function(){ sheet(!side.classList.contains('open'), false); });
+  document.getElementById('sheetClose').addEventListener('click', function(){ sheet(false, true); });
+  document.getElementById('sheetDone').addEventListener('click', function(){
+    sheet(false, true);
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('list').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
   });
+  scrim.addEventListener('click', function(){ sheet(false, true); });
   document.addEventListener('keydown', function(e){
-    if(e.key==='Escape' && side.classList.contains('open')){ side.classList.remove('open'); fbtn.setAttribute('aria-expanded','false'); fbtn.focus(); }
+    if(!side.classList.contains('open')) return;
+    if(e.key==='Escape'){ sheet(false, true); return; }
+    if(e.key==='Tab'){ // 시트가 열려 있는 동안 포커스를 시트 안에 가둔다
+      var f = Array.prototype.filter.call(side.querySelectorAll('button'), function(x){ return x.offsetParent!==null; });
+      if(!f.length) return;
+      var first = f[0], last = f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+      else if(!side.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+    }
   });
 
   // 공유 링크 복원: URL 쿼리에서 필터/검색/정렬 적용
   try {
     var u = new URLSearchParams(location.search);
     if(u.get('q')){ search.value = u.get('q'); }
-    document.querySelectorAll('#catFilters .opt').forEach(function(b){
-      if(u.get('cat') && b.getAttribute('data-cat')===u.get('cat')){ press('#catFilters .opt', b); activeCat=u.get('cat'); }
-    });
-    document.querySelectorAll('#evFilters .opt').forEach(function(b){
-      if(u.get('grp') && b.getAttribute('data-group')===u.get('grp')){ press('#evFilters .opt', b); activeGroup=u.get('grp'); }
-    });
-    if(u.get('sort') && sortSel.querySelector('option[value="'+u.get('sort')+'"]')){ sortSel.value=u.get('sort'); }
+    if(u.get('cat') && document.querySelector('#catFilters .opt[data-cat="'+CSS.escape(u.get('cat'))+'"]')) setCat(u.get('cat'));
+    if(u.get('grp') && document.querySelector('#evFilters .opt[data-group="'+CSS.escape(u.get('grp'))+'"]')) setGroup(u.get('grp'));
+    if(u.get('grade') && document.querySelector('#gradeFilters .opt[data-grade="'+CSS.escape(u.get('grade'))+'"]')) setGrade(u.get('grade'));
+    if(u.get('sort') && sortSel.querySelector('option[value="'+CSS.escape(u.get('sort'))+'"]')){ sortSel.value=u.get('sort'); }
   } catch(e){}
 
   function store(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
@@ -769,7 +1046,7 @@ __CARDS__
     if(save) store('ssh-lang', l);
   }
   setLang(root.getAttribute('data-lang')==='en' ? 'en' : 'ko', false);
-  langBtn.addEventListener('click', function(){ setLang(root.getAttribute('data-lang')==='ko' ? 'en' : 'ko', true); });
+  langBtn.addEventListener('click', function(){ setLang(root.getAttribute('data-lang')==='ko' ? 'en' : 'ko', true); fitAbstracts(); });
 
   // 다크모드 (기본값은 시스템 설정, 누르면 저장)
   var btn = document.getElementById('dark');
@@ -787,7 +1064,7 @@ __CARDS__
   var ticking = false;
   window.addEventListener('scroll', function(){
     if(ticking) return; ticking = true;
-    requestAnimationFrame(function(){ top.classList.toggle('show', window.scrollY>600); ticking = false; });
+    requestAnimationFrame(function(){ top.classList.toggle('show', window.scrollY>800); ticking = false; });
   }, {passive:true});
   top.addEventListener('click', function(){
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -818,10 +1095,8 @@ __CARDS__
   }
   var rz;
   window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(fitAbstracts, 150); });
-  langBtn.addEventListener('click', fitAbstracts);
 
   apply();
-  fitAbstracts();
 })();
 </script>
 </body>

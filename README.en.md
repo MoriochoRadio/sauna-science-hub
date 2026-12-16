@@ -12,9 +12,10 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 ## What It Shows
 
 - **90-odd sauna and heat-therapy studies** — cardiovascular, mortality, cognition, metabolism, recovery, mental health, pain and inflammation, and more (newest first from PubMed)
-- **Evidence-level labels** — RCTs, clinical trials, meta-analyses, and cohort studies labeled tier 1–5 by publication type. A grade box beside each paper is read before the title; tier 1 (the strongest evidence) is a filled box, keyword estimates are dashed
+- **Evidence-level labels** — RCTs, clinical trials, meta-analyses, and cohort studies labeled tier 1–5 by publication type. A five-segment evidence bar beside each paper is read before the title (tier 1 = all five filled); keyword-estimated tiers are drawn as outlines
 - **Korean translation + original toggle** — machine-translated Korean and the English abstract side by side, switchable with a button
-- **Timetable-style listing** — an evidence-grade key at the top (papers per grade) and a list in year · grade · paper columns; abstracts show three lines by default (expand button)
+- **Evidence map by topic** — a topic × evidence-tier table where circle size shows the number of papers; click a cell to filter to that combination (collapsed on phones to a tier-distribution bar)
+- **Paper list** — evidence bar, tier and study design | year, journal, title, topics, a three-line abstract (expand button), authors and PubMed/DOI links
 
 ## Features
 
@@ -22,8 +23,10 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 |------|------|
 | Search | Live search across titles, abstracts, journals, and authors (query highlighting) |
 | Topic filters | Cardiovascular · mortality · cognition · metabolism · respiratory · recovery · mental health · pain · inflammation |
-| Evidence filters | RCT / clinical trials / meta-analyses & reviews / observational studies |
+| Evidence-tier filter | Tiers 1–5 · unrated (also selectable from the evidence map) |
+| Study-design filters | RCT / clinical trials / meta-analyses & reviews / observational studies |
 | Sorting | Newest · by evidence level · clinical trials first |
+| Shareable links | Search, filters and sort are kept in the URL (`q`·`cat`·`grp`·`grade`·`sort`) |
 | View settings | Original (EN) ↔ Korean, light/dark mode (follows the device by default; your choice is stored locally) |
 
 ## How It Works
