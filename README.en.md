@@ -12,9 +12,9 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 ## What It Shows
 
 - **90-odd sauna and heat-therapy studies** — cardiovascular, mortality, cognition, metabolism, recovery, mental health, pain and inflammation, and more (newest first from PubMed)
-- **Evidence-level labels** — RCTs, clinical trials, meta-analyses, and cohort studies labeled tier 1–5 by publication type. ★ marks tier 1 (the strongest evidence)
+- **Evidence-level labels** — RCTs, clinical trials, meta-analyses, and cohort studies labeled tier 1–5 by publication type. A grade box beside each paper is read before the title; tier 1 (the strongest evidence) is a filled box, keyword estimates are dashed
 - **Korean translation + original toggle** — machine-translated Korean and the English abstract side by side, switchable with a button
-- **Periodical-style listing** — an editorial layout organized by year and issue; abstracts collapsed by default (click to expand)
+- **Timetable-style listing** — an evidence-grade key at the top (papers per grade) and a list in year · grade · paper columns; abstracts show three lines by default (expand button)
 
 ## Features
 
@@ -24,7 +24,7 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 | Topic filters | Cardiovascular · mortality · cognition · metabolism · respiratory · recovery · mental health · pain · inflammation |
 | Evidence filters | RCT / clinical trials / meta-analyses & reviews / observational studies |
 | Sorting | Newest · by evidence level · clinical trials first |
-| View settings | Original (EN) ↔ Korean, light/dark mode (stored locally) |
+| View settings | Original (EN) ↔ Korean, light/dark mode (follows the device by default; your choice is stored locally) |
 
 ## How It Works
 
