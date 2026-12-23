@@ -20,9 +20,9 @@ VERDICTS = OrderedDict([
     ("good", ("도움이 될 가능성이 있습니다", "도움 가능성", "좋은 쪽 결과가 더 많지만, 작거나 관찰만 한 연구라 확정은 아닙니다.")),
     ("mixed", ("결과가 엇갈립니다", "엇갈림", "좋아졌다는 연구와 뚜렷하지 않다는 연구가 함께 있습니다.")),
     ("none", ("효과가 뚜렷하지 않습니다", "효과 불분명", "효과를 보지 못한 연구가 더 많거나 더 탄탄합니다.")),
-    ("unknown", ("아직 판단하기 이릅니다", "아직 모름", "설문, 면담, 리뷰가 대부분이라 결론을 내기 어렵습니다.")),
+    ("unknown", ("아직 판단하기 이릅니다", "아직 모름", "설문, 면담, 리뷰가 많거나 짧은 실험뿐이라 결론을 내기 어렵습니다.")),
     ("how", ("하는 방법에 따라 다릅니다", "방법", "온도, 횟수, 냉탕처럼 어떻게 하느냐를 본 연구입니다.")),
-    ("care", ("조심해야 합니다", "조심할 점", "해로웠던 사례나 부담이 커진 실험입니다.")),
+    ("care", ("조심해야 합니다", "조심할 점", "해롭거나 부담이 컸다는 사례와 실험, 리뷰입니다.")),
 ])
 _DIR = "+0-"
 
@@ -50,6 +50,14 @@ def used_in(data):
         for pmid in dict.fromkeys([p["pmid"] for p in q["papers"]] + [n["pmid"] for n in q.get("notes", []) if n.get("pmid")]):
             out.setdefault(pmid, []).append((q["id"], q["q"]))
     return out
+
+
+def coverage(data):
+    """읽은 논문 수를 (답에 쓴 편수, 사우나 몫을 볼 수 없어 뺀 편수, 맞는 질문이 없던 편수)로 나눈다. 합은 늘 읽은 편수다."""
+    read = set(data["reviewed_pmids"])
+    used = read & set(used_in(data))
+    aside = (read & set(data["aside"])) - used
+    return len(used), len(aside), len(read - used - aside)
 
 
 def _meta(pmid, data, papers):

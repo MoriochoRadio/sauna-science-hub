@@ -426,8 +426,11 @@ def build():
         used, aside = answers.used_in(ans), ans["aside"]
         qa_html, qnav_html, nq = answers.render(ans, papers), answers.render_nav(ans), len(ans["questions"])
         reviewed, nrev = ans["reviewed_on"], len(ans["reviewed_pmids"])
+        n_used, n_aside, n_rest = answers.coverage(ans)
+        caution = ans["caution"]
     else:
         new, used, aside, qa_html, qnav_html, nq, reviewed, nrev = set(), {}, {}, "", "", 0, updated, 0
+        n_used, n_aside, n_rest, caution = 0, 0, 0, ""
     fresh_html = (f'<p class="fresh"><a class="to-new" href="?new=1">답을 정리한 뒤 들어온 새 논문 {len(new)}편 보기</a></p>'
                   if ans and new else "")
     cards_html = "\n".join(card(a, i, used.get(a["pmid"], ()), aside.get(a["pmid"], ""), bool(ans) and a["pmid"] in new)
@@ -455,6 +458,10 @@ def build():
         .replace("__QNAV__", qnav_html)
         .replace("__NQ__", str(nq))
         .replace("__FRESH__", fresh_html)
+        .replace("__CAUTION__", esc(caution))
+        .replace("__NUSED__", str(n_used))
+        .replace("__NASIDE__", str(n_aside))
+        .replace("__NREST__", str(n_rest))
         .replace("__REVIEWED_KO__", esc(date_ko(reviewed)))
         .replace("__REVIEWED__", esc(reviewed))
         .replace("__NREV__", str(nrev))
@@ -612,6 +619,9 @@ main:focus{outline:none}
 .lede a,.stamp a,.legend a,.fresh a,.toans a,.qfind a,.qnotes a{color:var(--accent);font-weight:500;text-decoration:none;border-radius:4px}
 .stamp a:hover,.legend a:hover,.fresh a:hover,.toans a:hover,.qfind a:hover,.qnotes a:hover{text-decoration:underline}
 .fresh{margin-top:6px;font-size:14px}
+.caution{margin-top:14px;max-width:40em;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink);text-wrap:pretty}
+.caution a{color:var(--accent);font-weight:500;text-decoration:none;white-space:nowrap}
+.caution a:hover{text-decoration:underline}
 .legend{max-width:392px}
 .lg-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;font-size:12px;line-height:1.35;color:var(--ink2);text-align:center}
 .lg-bars span{min-width:58px}
@@ -901,8 +911,8 @@ footer .wrap{padding-top:40px;padding-bottom:calc(40px + env(safe-area-inset-bot
   .qp{grid-template-columns:112px minmax(0,1fr)}
   .qp-l{grid-column:2}
   .qp-l .lk{min-height:44px}
-  .to-q,.qnotes a,.lede a,.stamp a{position:relative}
-  .to-q::after,.qnotes a::after,.lede a::after,.stamp a::after{content:"";position:absolute;inset:-15px -6px}
+  .to-q,.qnotes a,.lede a,.stamp a,.caution a{position:relative}
+  .to-q::after,.qnotes a::after,.lede a::after,.stamp a::after,.caution a::after{content:"";position:absolute;inset:-15px -6px}
   .usedin{gap:14px}
   .layout{display:block;padding-top:16px}
   /* 필터: 아래에서 올라오는 시트 */
@@ -1064,6 +1074,7 @@ __SPRITE__
       <p class="lede">궁금한 것 __NQ__가지를 논문으로 답했습니다. 막대 하나가 논문 한 편이고, 높을수록 믿을 만한 연구 설계입니다. <a class="howbar" href="#grades">막대 읽는 법</a></p>
       <p class="stamp"><time datetime="__REVIEWED__">__REVIEWED_KO__</time>에 논문 __NREV__편의 초록을 읽고 정리 · <a href="#how">정리한 방법</a></p>
       __FRESH__
+      <p class="caution">__CAUTION__ <a href="#v-care">조심할 점 보기</a></p>
     </div>
     <figure class="legend" aria-label="근거 그림 읽는 법. 막대 높이는 연구 설계 등급입니다. 1등급이 가장 높고 5등급이 가장 낮습니다.">
       <div class="lg-bars" aria-hidden="true">
@@ -1155,7 +1166,7 @@ __YEARLINE__
       <h2 id="h-how">정리한 방법</h2>
       <dl>
         <div class="ans-only"><dt>질문별 답</dt><dd>논문 __NREV__편의 초록을 AI로 읽고 정리한 글입니다. 논문 전문은 읽지 않았고 의학 전문가의 검토도 받지 않았습니다. 답에 나온 수치가 초록에 있는지는 자동으로 대조합니다.</dd></div>
-        <div class="ans-only"><dt>논문 고르기</dt><dd>질문에 직접 답하는 결과가 초록에 있는 논문만 넣었습니다. 찜질 패드처럼 사우나가 아니거나, 여러 치료를 섞어 사우나의 몫을 알 수 없는 논문은 뺐습니다. 방향은 저자가 초록에 쓴 결과를 따릅니다.</dd></div>
+        <div class="ans-only"><dt>논문 고르기</dt><dd>질문에 직접 답하는 결과가 초록에 있는 논문만 넣었습니다. __NREV__편 가운데 __NUSED__편을 답에 썼습니다. __NASIDE__편은 찜질 패드처럼 사우나 연구가 아니거나 사우나의 몫을 알 수 없어 뺐고, __NREST__편은 초록이 없거나 맞는 질문이 없어 논문 목록에만 있습니다. 방향은 저자가 초록에 쓴 결과를 따릅니다.</dd></div>
         <div><dt>빠진 연구가 있습니다</dt><dd>최근 논문 __TOTAL__편만 모으기 때문에 오래된 연구는 들어 있지 않습니다. 유명한 연구가 보이지 않을 수 있습니다.</dd></div>
         <div><dt>논문 목록</dt><dd><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>(미국 국립의학도서관)에서 매일 한 번 가져옵니다. 마지막 수집은 <time datetime="__UPDATED__">__UPDATED_KO__</time>입니다. 새 논문은 답을 다시 정리할 때까지 목록에만 실립니다.</dd></div>
         <div><dt>번역과 주제</dt><dd>제목과 초록은 기계 번역이라 틀린 곳이 있을 수 있습니다. 주제는 초록에 나온 단어로 자동 분류합니다.</dd></div>
@@ -1797,6 +1808,15 @@ __YEARLINE__
       var el = document.getElementById(location.hash.slice(1)), f = el && el.querySelector('.t-link, .q-btn');
       if(f) f.focus({preventScroll:true});
     }
+  });
+
+  // 첫 화면 주의 문구 → 조심할 점 묶음
+  qsa('.caution a').forEach(function(a){
+    a.addEventListener('click', function(e){
+      if(!plain(e)) return;
+      e.preventDefault();
+      document.getElementById('v-care').scrollIntoView({behavior: smooth(), block:'start'});
+    });
   });
 
   // 왼쪽 묶음 목록: 지금 보고 있는 묶음 표시

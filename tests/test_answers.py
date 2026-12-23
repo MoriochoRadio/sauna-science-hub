@@ -104,6 +104,15 @@ class AnswersShapeTest(unittest.TestCase):
         self.assertEqual(cited - set(DATA["snapshot"]), set())
 
 
+    def test_caution_names_the_people_at_risk(self):
+        """펼치지 않아도 보이는 주의 문구에서 이 네 가지가 빠지면 안 된다."""
+        for word in ("술", "임신", "어린이", "심장병"):
+            self.assertIn(word, DATA["caution"])
+
+    def test_coverage_adds_up_to_the_papers_read(self):
+        self.assertEqual(sum(ans.coverage(DATA)), len(DATA["reviewed_pmids"]))
+
+
 class RefreshTest(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(json.dumps(DATA))
