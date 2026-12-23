@@ -1,0 +1,1761 @@
+{
+ "_설명": "질문별 답. 2026-12-23에 모인 논문 90편의 초록을 읽고 정리했다. 고치는 순서는 README '질문별 답 고치기' 참고. trace = 초록 원문에서 그대로 따온 근거 문구(tests/test_answers.py 가 대조). snapshot = 논문이 최신 90편 밖으로 밀려나도 답이 끊기지 않게 남긴 서지.",
+ "reviewed_on": "2026-12-23",
+ "reviewed_pmids": [
+  "42213968",
+  "42113470",
+  "40879771",
+  "40748694",
+  "40611569",
+  "39209309",
+  "43110188",
+  "43179693",
+  "43138188",
+  "43053672",
+  "43030112",
+  "43020269",
+  "42934391",
+  "42781584",
+  "42694940",
+  "42667694",
+  "42534544",
+  "42533687",
+  "42507891",
+  "42479061",
+  "42390474",
+  "42293373",
+  "42282896",
+  "42167335",
+  "42045791",
+  "42034392",
+  "41899724",
+  "41893929",
+  "41889337",
+  "41854926",
+  "41848374",
+  "41831305",
+  "41827327",
+  "41794190",
+  "41679164",
+  "41677572",
+  "41675746",
+  "41630126",
+  "41406341",
+  "41265722",
+  "41461792",
+  "41426898",
+  "41373696",
+  "41340471",
+  "41320841",
+  "41146956",
+  "41049507",
+  "41032138",
+  "40981361",
+  "40980348",
+  "40926789",
+  "40914321",
+  "40832012",
+  "40617059",
+  "40566470",
+  "40560403",
+  "40538474",
+  "40511315",
+  "40332494",
+  "40331900",
+  "40202605",
+  "40134984",
+  "40104529",
+  "40041158",
+  "39953332",
+  "39903011",
+  "39819110",
+  "39773956",
+  "39762944",
+  "39688619",
+  "39607529",
+  "39545999",
+  "39373667",
+  "39660118",
+  "39618664",
+  "39554929",
+  "39446139",
+  "39411024",
+  "39049501",
+  "38836690",
+  "38718442",
+  "38716581",
+  "38577299",
+  "38540640",
+  "38496149",
+  "38410962",
+  "38299219",
+  "38271083",
+  "38344040",
+  "38273883"
+ ],
+ "questions": [
+  {
+   "id": "heart-patients",
+   "verdict": "good",
+   "q": "심장병이 있는 사람에게 도움이 되나?",
+   "answer": "걷는 거리와 심장 기능이 좋아졌다는 연구가 많습니다. 다만 규모가 작고, 입원 중이거나 의료진이 관리하는 환자가 대상이었습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "심부전 심장 협심증 심근경색 와온",
+   "notes": [
+    {
+     "text": "심장병이 있다면 시작하기 전에 담당 의사와 먼저 상의하세요."
+    },
+    {
+     "text": "사우나를 그만두고 3개월이 지나자 좋아졌던 운동 능력이 다시 떨어졌습니다.",
+     "pmid": "41831305"
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "39819110",
+     "dir": "+",
+     "who": "심혈관질환 환자 연구 18편",
+     "says": "심장이 피를 내보내는 힘(박출률)과 6분 동안 걷는 거리가 꾸준히 좋아졌습니다.",
+     "trace": "consistently shown to improve ejection fraction"
+    },
+    {
+     "pmid": "41831305",
+     "dir": "+",
+     "who": "심부전 환자 18명",
+     "says": "10주 동안 일주일에 두 번 사우나를 한 뒤 최대 산소 섭취량과 걷는 거리가 늘었습니다. 비교 집단은 없었습니다.",
+     "trace": "Peak VO2 and 6MWT improved"
+    },
+    {
+     "pmid": "40980348",
+     "dir": "+",
+     "who": "평균 79.5세 심부전 입원 환자 34명",
+     "says": "재활에 와온요법(건식 온열)을 더한 쪽이 6분 동안 362.2m, 재활만 한 쪽이 286.3m를 걸었습니다.",
+     "trace": "The 6MWD after the 5-session program was longer in the Waon-CR group"
+    },
+    {
+     "pmid": "40511315",
+     "dir": "0",
+     "who": "심부전 입원 환자 17명",
+     "says": "재활에 다리 온열을 더해도 최대 산소 섭취량은 재활만 한 쪽과 같았습니다. 일부 지표만 좋아졌습니다.",
+     "trace": "did not improve overall exercise capacity"
+    },
+    {
+     "pmid": "41426898",
+     "dir": "0",
+     "who": "허혈성 심장질환 리뷰",
+     "says": "관찰연구는 꾸준히 좋은 쪽이지만 무작위 시험의 결론은 엇갈린다고 정리했습니다.",
+     "trace": "randomized controlled trials offer rather mixed conclusions"
+    }
+   ]
+  },
+  {
+   "id": "longevity",
+   "verdict": "good",
+   "q": "자주 하면 심장병이 줄고 더 오래 사나?",
+   "answer": "핀란드 중년 남성을 오래 지켜본 조사에서는 자주 하는 사람의 사망률이 더 낮았습니다. 관찰만 한 연구라 사우나 덕분이라고 단정할 수는 없습니다.",
+   "lanes": [
+    "위험 낮음",
+    "뚜렷하지 않음",
+    "위험 높음"
+   ],
+   "keys": "수명 장수 사망률 심장마비 심근경색 심혈관",
+   "notes": [
+    {
+     "text": "사우나를 하는 사람은 원래 더 젊고 생활습관도 더 건강했습니다. 그 차이가 결과에 섞였을 수 있습니다.",
+     "pmid": "39446139"
+    },
+    {
+     "text": "근거가 된 추적조사는 대부분 핀란드에서 했습니다. 여성이나 한국인에게도 같은지는 이 논문들로 알 수 없습니다."
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "38410962",
+     "dir": "+",
+     "who": "42~61세 핀란드 남성 2575명",
+     "says": "27.8년 동안 지켜보니, 일주일에 2번 이하로 하는 사람은 3~7번 하는 사람보다 사망 위험이 16% 높았습니다.",
+     "trace": "exhibited a 16% elevated mortality risk"
+    },
+    {
+     "pmid": "41899724",
+     "dir": "+",
+     "who": "목욕·사우나 연구 45편",
+     "says": "핀란드 추적조사에서 사우나 이용이 낮은 심혈관 사망률, 낮은 전체 사망률과 함께 나타났다고 정리했습니다.",
+     "trace": "associated with lower cardiovascular and all-cause mortality"
+    },
+    {
+     "pmid": "42167335",
+     "dir": "+",
+     "who": "혈압을 낮추는 생활습관 리뷰",
+     "says": "사우나를 꾸준히 하는 사람에게서 심혈관질환이 더 적었다는 추적조사들을 소개했습니다.",
+     "trace": "regular sauna use is associated with lower rates of cardiovascular diseases"
+    },
+    {
+     "pmid": "38577299",
+     "dir": "+",
+     "who": "핀란드식 사우나 리뷰",
+     "says": "심혈관질환 위험이 줄고 수명에도 좋을 수 있다고 정리했습니다.",
+     "trace": "mental well-being, sleep, and longevity"
+    }
+   ]
+  },
+  {
+   "id": "blood-pressure",
+   "verdict": "mixed",
+   "q": "혈압이 내려가나?",
+   "answer": "한 번 하고 나면 대체로 내려갑니다. 꾸준히 하면 평소 혈압까지 낮아지는지는 아직 확실하지 않습니다.",
+   "lanes": [
+    "내려감",
+    "뚜렷하지 않음",
+    "올라감"
+   ],
+   "keys": "고혈압 저혈압 혈압약",
+   "notes": [
+    {
+     "text": "하는 도중과 끝난 뒤의 반응이 다릅니다. 막 나왔을 때 오르기도 하고, 쉬면서 내려갑니다."
+    },
+    {
+     "text": "혈압약(베타차단제)을 먹는 사람과 쇠약한 고령자는 안전한 범위가 아직 충분히 밝혀지지 않았습니다.",
+     "pmid": "41794190"
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "41049507",
+     "dir": "0",
+     "who": "무작위 시험 20편",
+     "says": "일주일 이상 이어 간 시험을 합치니 수축기 혈압 차이가 뚜렷하지 않았습니다. 온몸을 데운 시험만 모으면 4.11mmHg 낮았습니다.",
+     "trace": "the overall pooled estimate was not statistically significant"
+    },
+    {
+     "pmid": "42667694",
+     "dir": "0",
+     "who": "냉온 교대 연구 21편",
+     "says": "뜨거운 곳과 찬 곳을 번갈아 가도 평소 혈압이 달라졌다는 근거는 거의 없었습니다.",
+     "trace": "Little evidence for effects of contrast therapy was found on resting heart rate, blood pressure"
+    },
+    {
+     "pmid": "40879771",
+     "dir": "+",
+     "who": "건강한 젊은 남성 14명",
+     "says": "약 80°C 사우나를 20분 하고 쉰 뒤 평균 혈압과 이완기 혈압이 내려갔습니다. 더운물 목욕도 비슷했습니다.",
+     "trace": "Mean and diastolic arterial blood pressures declined at the end of recovery"
+    },
+    {
+     "pmid": "42034392",
+     "dir": "+",
+     "who": "온열 적응 연구 73편",
+     "says": "사흘 이상 이어 간 연구들에서 혈압이 2~5mmHg 내려간 것으로 정리했습니다.",
+     "trace": "blood pressure (-2 to -5 mmHg)"
+    },
+    {
+     "pmid": "41794190",
+     "dir": "+",
+     "who": "고령자와 혈압약 복용자 중심 리뷰",
+     "says": "사우나·온천·온욕 뒤 24시간 안에 수축기 혈압이 11~27mmHg 내려갔습니다. 장기 효과는 입증되지 않았다고 했습니다.",
+     "trace": "long-term antihypertensive efficacy of heat therapy is unproven"
+    },
+    {
+     "pmid": "42167335",
+     "dir": "0",
+     "who": "혈압을 낮추는 생활습관 리뷰",
+     "says": "작은 시험들에서 내려가기도 했지만 결과가 엇갈린다고 정리했습니다.",
+     "trace": "study designs are heterogeneous and the results are mixed"
+    },
+    {
+     "pmid": "39819110",
+     "dir": "0",
+     "who": "심혈관질환 환자 연구 18편",
+     "says": "심혈관질환 환자에게서는 평소 혈압이 좋아진 경우가 드물었습니다.",
+     "trace": "blood pressure were infrequently observed"
+    },
+    {
+     "pmid": "38271083",
+     "dir": "+",
+     "who": "젊은 성인 10명과 중년 8명",
+     "says": "80°C에서 40분을 보낸 뒤 중년 참가자의 수축기 혈압이 135에서 122mmHg로 내려갔습니다.",
+     "trace": "Systolic blood pressure was reduced from 135"
+    },
+    {
+     "pmid": "42533687",
+     "dir": "+",
+     "who": "건강한 성인 12명",
+     "says": "65°C 적외선 사우나 45분 직후 평균 혈압이 9mmHg 내려갔습니다.",
+     "trace": "mean arterial pressure decreased immediately post-exposure"
+    },
+    {
+     "pmid": "38344040",
+     "dir": "+",
+     "who": "사우나를 가끔 하는 여대생 22명",
+     "says": "80°C에서 20분을 보낸 뒤 수축기와 이완기 혈압이 모두 내려갔습니다.",
+     "trace": "decrease in the values of SBP"
+    },
+    {
+     "pmid": "39446139",
+     "dir": "+",
+     "who": "스웨덴 북부 주민 971명 설문",
+     "says": "사우나를 하는 사람 가운데 고혈압 진단을 받은 사람이 더 적었습니다.",
+     "trace": "less hypertension diagnosis"
+    },
+    {
+     "pmid": "41461792",
+     "dir": "-",
+     "who": "건강한 여성 28명",
+     "says": "첫 10분을 하고 나온 직후에는 수축기 혈압이 오히려 더 높았습니다. 이완기 혈압은 낮았습니다.",
+     "trace": "SBP was significantly higher in the first heating session"
+    },
+    {
+     "pmid": "39953332",
+     "dir": "-",
+     "who": "건강한 20대 20명",
+     "says": "쉬지 않고 60분 데운 쪽이 중간에 쉰 쪽보다 수축기 혈압이 더 많이 올랐습니다.",
+     "trace": "Greater increases in rectal temperature"
+    }
+   ]
+  },
+  {
+   "id": "vessels",
+   "verdict": "mixed",
+   "q": "혈관이 건강해지나?",
+   "answer": "한 번 하고 나면 혈류가 늘고 혈관이 더 잘 넓어집니다. 몇 주씩 이어 간 시험을 합치면 차이가 뚜렷하지 않았습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "혈관 동맥경화 혈액순환 심박변이도",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "42113470",
+     "dir": "+",
+     "who": "만성 신장질환 환자 10명",
+     "says": "60°C 적외선 사우나를 25분 한 날은 혈관이 넓어지는 정도가 6.68%로, 하지 않은 날의 3.84%보다 컸습니다.",
+     "trace": "FMD (3.84"
+    },
+    {
+     "pmid": "40611569",
+     "dir": "0",
+     "who": "심혈관 위험 요인이 있는 38명",
+     "says": "8주 동안 운동 뒤 15분씩 사우나를 더해도 심박변이도는 운동만 한 쪽과 차이가 없었습니다.",
+     "trace": "offered no additional benefits to HRV over regular exercise alone"
+    },
+    {
+     "pmid": "41049507",
+     "dir": "0",
+     "who": "무작위 시험 20편",
+     "says": "혈관이 넓어지는 정도와 동맥의 뻣뻣함 모두 뚜렷한 차이가 없었습니다.",
+     "trace": "flow-mediated dilation, pulse wave velocity"
+    },
+    {
+     "pmid": "42667694",
+     "dir": "0",
+     "who": "냉온 교대 연구 21편",
+     "says": "냉온 교대가 혈관 건강을 바꿨다는 근거는 거의 없었습니다.",
+     "trace": "blood pressure or vascular health"
+    },
+    {
+     "pmid": "39819110",
+     "dir": "+",
+     "who": "심혈관질환 환자 연구 18편",
+     "says": "환자에게서는 혈관이 넓어지는 정도가 꾸준히 좋아졌습니다.",
+     "trace": "flow-mediated dilation, brain natriuretic peptide levels"
+    },
+    {
+     "pmid": "38271083",
+     "dir": "+",
+     "who": "젊은 성인 10명과 중년 8명",
+     "says": "80°C에서 40분을 보내면 팔과 다리 동맥의 혈류가 나이와 상관없이 크게 늘었습니다.",
+     "trace": "did not differ between age groups"
+    },
+    {
+     "pmid": "39373667",
+     "dir": "0",
+     "who": "평균 73세 건강한 고령자 14명",
+     "says": "8주 뒤 근육의 모세혈관은 늘었지만 근육으로 가는 혈류는 그대로였습니다.",
+     "trace": "does not improve muscle microvascular blood flow"
+    }
+   ]
+  },
+  {
+   "id": "cholesterol",
+   "verdict": "mixed",
+   "q": "콜레스테롤이 좋아지나?",
+   "answer": "60세 미만에서는 낮아졌다는 시험이 있습니다. 무작위 시험 20편을 합친 분석에서는 차이가 없었습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "고지혈증 이상지질혈증 중성지방 LDL HDL",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "40914321",
+     "dir": "+",
+     "who": "온천·사우나 무작위 시험 7편",
+     "says": "평균 60세 미만인 시험 4편에서는 총콜레스테롤과 LDL이 내려갔고, 60세 이상인 시험 3편에서는 그대로였습니다.",
+     "trace": "showed no significant blood lipid changes"
+    },
+    {
+     "pmid": "41049507",
+     "dir": "0",
+     "who": "무작위 시험 20편",
+     "says": "총콜레스테롤, HDL, LDL, 중성지방 모두 뚜렷한 차이가 없었습니다.",
+     "trace": "total/HDL/LDL cholesterol, triglycerides"
+    },
+    {
+     "pmid": "43020269",
+     "dir": "+",
+     "who": "평소 운동하지 않는 47명",
+     "says": "8주 동안 운동에 사우나를 더한 쪽은 운동만 한 쪽보다 LDL 입자가 더 줄었습니다.",
+     "trace": "reductions in LDL particle number and concentration"
+    },
+    {
+     "pmid": "42667694",
+     "dir": "0",
+     "who": "냉온 교대 연구 21편",
+     "says": "냉온 교대가 지질 수치를 바꿨다는 근거는 거의 없었습니다.",
+     "trace": "including glucose and lipid metabolism"
+    },
+    {
+     "pmid": "42781584",
+     "dir": "0",
+     "who": "과체중·비만 연구 10편",
+     "says": "사우나나 온욕처럼 가만히 데우는 방법은 지질 결과가 들쭉날쭉했습니다.",
+     "trace": "more variable anthropometric and lipid findings"
+    },
+    {
+     "pmid": "43030112",
+     "dir": "0",
+     "who": "심부전 환자 17명",
+     "says": "10주 동안 사우나를 한 뒤에도 지질 수치가 달라지지 않았습니다.",
+     "trace": "without any observed changes"
+    },
+    {
+     "pmid": "40566470",
+     "dir": "+",
+     "who": "프로 산악 달리기 선수 12명",
+     "says": "사우나 직후 HDL이 오르는 쪽이었습니다. 한 번 하고 잰 값입니다.",
+     "trace": "Glucose and HDL levels were both significantly elevated"
+    }
+   ]
+  },
+  {
+   "id": "recovery",
+   "verdict": "mixed",
+   "q": "운동 뒤 근육통과 회복에 좋나?",
+   "answer": "근육통은 덜했다는 결과가 있습니다. 운동 능력이 더 빨리 돌아오는지는 연구마다 다릅니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "근육통 피로 회복 운동후",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "41032138",
+     "dir": "0",
+     "who": "운동 뒤 온열 시험 14편, 194명",
+     "says": "운동 직후 회복을 본 시험은 효과 없음 4편, 도움 4편, 방해 1편으로 갈렸습니다.",
+     "trace": "beneficial (n = 4), or adverse (n = 1)"
+    },
+    {
+     "pmid": "40538474",
+     "dir": "+",
+     "who": "근육통 치료 무작위 시험들",
+     "says": "운동 48시간 뒤에는 위약보다 근육통이 덜했습니다. 그 뒤로는 뚜렷한 이득이 없었습니다.",
+     "trace": "beyond 48 hours, there was no notable benefit"
+    },
+    {
+     "pmid": "40926789",
+     "dir": "+",
+     "who": "여성 팀 스포츠 선수 40명",
+     "says": "운동 36시간 뒤 근육통은 적외선 사우나를 하지 않은 쪽에서만 늘었습니다. 처음에는 스트레스 호르몬이 올랐습니다.",
+     "trace": "Increased muscle soreness was observed at EX1"
+    }
+   ]
+  },
+  {
+   "id": "weight",
+   "verdict": "mixed",
+   "q": "살이 빠지나?",
+   "answer": "지방이 빠진다는 근거는 약합니다. 하고 나서 바로 줄어든 몸무게는 땀으로 나간 수분입니다.",
+   "lanes": [
+    "줄었음",
+    "뚜렷하지 않음",
+    "늘었음"
+   ],
+   "keys": "다이어트 체중 지방 비만 감량 칼로리",
+   "notes": [
+    {
+     "text": "몸무게를 2% 넘게 줄인 적외선 사우나 실험이 있지만, 일부러 탈수시킨 것입니다.",
+     "pmid": "41320841"
+    },
+    {
+     "text": "심부전 환자 연구 두 편은 같은 시험에서 나왔는데 체지방 결과가 서로 다릅니다.",
+     "pmid": "43030112"
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "42781584",
+     "dir": "0",
+     "who": "과체중·비만 연구 10편",
+     "says": "물속 운동은 체중을 꾸준히 줄였지만, 사우나처럼 가만히 데우는 방법은 결과가 들쭉날쭉했습니다.",
+     "trace": "more variable anthropometric and lipid findings"
+    },
+    {
+     "pmid": "41854926",
+     "dir": "+",
+     "who": "당뇨·비만 연구 22편",
+     "says": "그중 사우나 연구 두 편에서 체중이 줄었다고 정리했습니다.",
+     "trace": "blood glucose levels and weight"
+    },
+    {
+     "pmid": "39545999",
+     "dir": "+",
+     "who": "물·온열 요법 리뷰",
+     "says": "사우나를 포함한 여러 방법이 체중 관리에 도움이 된다고 소개했습니다.",
+     "trace": "has shown a positive impact in weight management"
+    },
+    {
+     "pmid": "41831305",
+     "dir": "+",
+     "who": "심부전 환자 18명",
+     "says": "10주 동안 사우나를 한 뒤 체지방량이 줄었습니다. 비교 집단은 없었습니다.",
+     "trace": "Body fat mass decreased continuously"
+    },
+    {
+     "pmid": "43030112",
+     "dir": "0",
+     "who": "심부전 환자 17명",
+     "says": "10주 뒤에도 체성분과 허리둘레가 달라지지 않았습니다.",
+     "trace": "Body composition, waist circumference"
+    },
+    {
+     "pmid": "43138188",
+     "dir": "0",
+     "who": "사우나 종사자 42명과 비교 집단 42명",
+     "says": "체지방량은 두 집단이 다르지 않았습니다.",
+     "trace": "associations were observed for total body fat"
+    }
+   ]
+  },
+  {
+   "id": "performance",
+   "verdict": "none",
+   "q": "지구력이나 운동 기록이 좋아지나?",
+   "answer": "시험을 합쳐 보면 차이가 아주 작고 확실하지 않습니다. 더운 곳에서 달릴 때는 도움이 될 수도 있습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "체력 심폐 마라톤 러닝 운동능력",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "39762944",
+     "dir": "0",
+     "who": "운동 뒤 온열 연구 10편, 199명",
+     "says": "더운 곳에서도 선선한 곳에서도 기록 차이가 아주 작았고, 근거의 확실성은 낮거나 매우 낮았습니다.",
+     "trace": "for improving exercise performance is uncertain"
+    },
+    {
+     "pmid": "41032138",
+     "dir": "0",
+     "who": "운동 뒤 온열 시험 14편, 194명",
+     "says": "더운 환경의 달리기 기록은 나아질 수 있지만, 자전거 기록과 최대 산소 섭취량에는 효과가 없었습니다.",
+     "trace": "had no effect on cycling performance or VO2max"
+    },
+    {
+     "pmid": "38836690",
+     "dir": "+",
+     "who": "42~61세 남성 2012명",
+     "says": "사우나를 자주 하는 사람의 심폐 체력이 더 좋았습니다. 11년 뒤에는 일주일에 2~3번 하는 사람만 차이가 났습니다.",
+     "trace": "this was only significant for 2-3 sauna sessions/wk"
+    },
+    {
+     "pmid": "40104529",
+     "dir": "+",
+     "who": "여성 팀 스포츠 선수 40명",
+     "says": "6주 훈련에 적외선 사우나를 더하자 일부 점프 지표가 더 올랐습니다.",
+     "trace": "might boost long-term power production capabilities"
+    },
+    {
+     "pmid": "43138188",
+     "dir": "-",
+     "who": "사우나 종사자 42명과 비교 집단 42명",
+     "says": "사우나에서 오래 일한 사람은 점프 높이가 더 낮았습니다. 최대 산소 섭취량은 차이가 없었습니다.",
+     "trace": "lower countermovement jump (CMJ) height"
+    }
+   ]
+  },
+  {
+   "id": "muscle",
+   "verdict": "none",
+   "q": "근육이 더 붙나?",
+   "answer": "건강한 사람에게서는 근육량도 근력도 더 늘지 않았습니다.",
+   "lanes": [
+    "늘었음",
+    "뚜렷하지 않음",
+    "줄었음"
+   ],
+   "keys": "근력 근성장 단백질 헬스",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "40104529",
+     "dir": "0",
+     "who": "여성 팀 스포츠 선수 40명",
+     "says": "6주 동안 훈련 뒤 10분씩 적외선 사우나를 해도 근육이 더 커지지 않았습니다.",
+     "trace": "does not significantly impact hypertrophy gains"
+    },
+    {
+     "pmid": "39373667",
+     "dir": "0",
+     "who": "평균 73세 건강한 고령자 14명",
+     "says": "8주 동안 일주일에 3번 해도 근육 크기와 다리 근력이 그대로였습니다.",
+     "trace": "does not induce skeletal muscle hypertrophy or increase leg strength"
+    },
+    {
+     "pmid": "43138188",
+     "dir": "0",
+     "who": "사우나 종사자 42명과 비교 집단 42명",
+     "says": "최대 근력은 두 집단이 다르지 않았습니다.",
+     "trace": "maximal isokinetic strength"
+    },
+    {
+     "pmid": "39607529",
+     "dir": "0",
+     "who": "온열·냉각과 근육 리뷰",
+     "says": "움직이지 못해 근육이 빠질 때는 도움이 될 수 있지만, 다치지 않은 근육에는 논란이 있다고 정리했습니다.",
+     "trace": "effects on uninjured skeletal muscles in both humans and rodents remain controversial"
+    },
+    {
+     "pmid": "40617059",
+     "dir": "0",
+     "who": "생쥐",
+     "says": "운동 뒤 열을 더해도 단백질 합성이 운동만 했을 때보다 늘지 않았습니다.",
+     "trace": "has no additional effects on protein synthesis"
+    },
+    {
+     "pmid": "41831305",
+     "dir": "+",
+     "who": "심부전 환자 18명",
+     "says": "10주 동안 사우나를 한 뒤 허벅지 앞쪽 근력이 늘었습니다. 비교 집단은 없었습니다.",
+     "trace": "quadriceps strength, diastolic function"
+    }
+   ]
+  },
+  {
+   "id": "glucose",
+   "verdict": "none",
+   "q": "혈당이 내려가나?",
+   "answer": "시험 결과로는 그렇다고 보기 어렵습니다. 당뇨병이 있는 사람이 한 번 했을 때는 식후 혈당이 오히려 더 높았습니다.",
+   "lanes": [
+    "내려감",
+    "뚜렷하지 않음",
+    "올라감"
+   ],
+   "keys": "당뇨 인슐린 당화혈색소",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "39209309",
+     "dir": "-",
+     "who": "2형 당뇨병이 있는 12명",
+     "says": "60°C 적외선 사우나를 40분 한 뒤 포도당을 마시자, 데우지 않았을 때보다 혈당이 더 올랐습니다(17.7 대 14.8).",
+     "trace": "was higher after the heated condition"
+    },
+    {
+     "pmid": "41049507",
+     "dir": "0",
+     "who": "무작위 시험 20편",
+     "says": "공복 혈당과 당화혈색소 모두 뚜렷한 차이가 없었습니다.",
+     "trace": "fasting glucose, HbA1c"
+    },
+    {
+     "pmid": "42667694",
+     "dir": "0",
+     "who": "냉온 교대 연구 21편",
+     "says": "냉온 교대가 혈당 대사를 바꿨다는 근거는 거의 없었습니다.",
+     "trace": "including glucose and lipid metabolism"
+    },
+    {
+     "pmid": "43030112",
+     "dir": "0",
+     "who": "심부전 환자 17명",
+     "says": "10주 뒤에도 당화혈색소가 달라지지 않았습니다.",
+     "trace": "HbA1c and iron status"
+    },
+    {
+     "pmid": "41854926",
+     "dir": "+",
+     "who": "당뇨·비만 연구 22편",
+     "says": "그중 사우나 연구 두 편에서 혈당이 내려갔다고 정리했습니다.",
+     "trace": "blood glucose levels and weight"
+    },
+    {
+     "pmid": "40566470",
+     "dir": "-",
+     "who": "프로 산악 달리기 선수 12명",
+     "says": "사우나 직후 혈당이 오르는 쪽이었습니다. 운동 직후에도 같았습니다.",
+     "trace": "Glucose and HDL levels were both significantly elevated"
+    }
+   ]
+  },
+  {
+   "id": "mood",
+   "verdict": "unknown",
+   "q": "기분이나 우울감이 나아지나?",
+   "answer": "하고 나면 기분이 좋다고 답한 사람이 많습니다. 우울증 시험에서는 몸을 충분히 데우지 않은 가짜 처치도 비슷하게 좋아졌습니다.",
+   "lanes": [
+    "나아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "우울증 스트레스 불안 정신건강 힐링",
+   "notes": [
+    {
+     "text": "우울증을 치료 중이라면 사우나로 치료를 대신하지 마세요."
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "41146956",
+     "dir": "0",
+     "who": "우울증 환자 30명",
+     "says": "상담 치료에 전신 온열을 더한 쪽은 19.07점, 가짜 온열을 더한 쪽은 21.10점씩 우울 점수가 줄었습니다.",
+     "trace": "Both arms achieved clinically meaningful and statistically significant reductions"
+    },
+    {
+     "pmid": "38344040",
+     "dir": "+",
+     "who": "사우나를 가끔 하는 여대생 22명",
+     "says": "80°C에서는 활력이 늘고 긴장과 피로가 줄었습니다. 120°C에서는 반대였습니다.",
+     "trace": "increase in vigor"
+    },
+    {
+     "pmid": "41831305",
+     "dir": "+",
+     "who": "심부전 환자 18명",
+     "says": "10주 동안 사우나를 한 뒤 우울 점수가 나아졌습니다. 비교 집단은 없었습니다.",
+     "trace": "HADS-depression-score"
+    },
+    {
+     "pmid": "41679164",
+     "dir": "+",
+     "who": "영국 사우나 이용자 1907명",
+     "says": "시간이 지나면서 정서적으로 더 편안하다고 답했습니다. 사우나 모임에 소속감이 클수록 그랬습니다.",
+     "trace": "increases in emotional wellbeing over time"
+    },
+    {
+     "pmid": "39446139",
+     "dir": "+",
+     "who": "스웨덴 북부 주민 971명 설문",
+     "says": "사우나를 하는 사람이 행복감과 활력이 더 높다고 답했습니다.",
+     "trace": "higher levels of happiness and energy"
+    },
+    {
+     "pmid": "42507891",
+     "dir": "+",
+     "who": "스웨덴 사우나 이용자 588명 설문",
+     "says": "마음의 휴식과 사람들과의 어울림에 도움이 된다고 답했습니다.",
+     "trace": "promoting relaxation, reflection, social connection"
+    },
+    {
+     "pmid": "42479061",
+     "dir": "+",
+     "who": "정기 이용자 11명 면담",
+     "says": "스트레스가 풀리고 외로움이 줄었다고 말했습니다.",
+     "trace": "reduced feelings of isolation"
+    },
+    {
+     "pmid": "43053672",
+     "dir": "+",
+     "who": "스웨덴 이용자 8명 면담",
+     "says": "긴장이 풀리고 편안해진다고 말했습니다.",
+     "trace": "promote relaxation and holistic wellbeing"
+    }
+   ]
+  },
+  {
+   "id": "sleep",
+   "verdict": "unknown",
+   "q": "잠을 더 잘 자게 되나?",
+   "answer": "더 잘 잔다고 답한 사람이 많습니다. 수면을 직접 잰 시험은 모은 논문 가운데 없었습니다.",
+   "lanes": [
+    "나아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "수면 불면증 숙면 잠",
+   "notes": [
+    {
+     "text": "설문 논문 두 편의 여성 384명은 같은 응답자로 보입니다."
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "42934391",
+     "dir": "+",
+     "who": "운동선수 수면 리뷰",
+     "says": "운동 뒤 사우나나 더운물 목욕이 잠에 도움이 될 수 있지만, 이유는 아직 분명하지 않다고 정리했습니다.",
+     "trace": "may improve both objective and subjective sleep outcomes"
+    },
+    {
+     "pmid": "38577299",
+     "dir": "+",
+     "who": "핀란드식 사우나 리뷰",
+     "says": "수면이 좋아질 수 있다고 정리했습니다.",
+     "trace": "mental well-being, sleep, and longevity"
+    },
+    {
+     "pmid": "39446139",
+     "dir": "+",
+     "who": "스웨덴 북부 주민 971명 설문",
+     "says": "사우나를 하는 사람이 잠에 더 만족한다고 답했습니다.",
+     "trace": "more satisfying sleep patterns"
+    },
+    {
+     "pmid": "42507891",
+     "dir": "+",
+     "who": "스웨덴 사우나 이용자 588명 설문",
+     "says": "여성은 잠이 나아졌다고 답했고, 남성은 뚜렷한 변화가 없었습니다.",
+     "trace": "Women reported significantly better perceived sleep quality"
+    },
+    {
+     "pmid": "41340471",
+     "dir": "+",
+     "who": "스웨덴 여성 이용자 384명 설문",
+     "says": "잠이 나아졌다고 답했습니다.",
+     "trace": "promoting improved sleep"
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "verdict": "unknown",
+   "q": "관절염이나 만성 통증이 덜해지나?",
+   "answer": "덜 아팠다는 보고가 여럿 있습니다. 대부분 설문과 리뷰이고, 확인된 실험 근거는 적습니다.",
+   "lanes": [
+    "덜해짐",
+    "뚜렷하지 않음",
+    "심해짐"
+   ],
+   "keys": "류마티스 허리 관절 신경통",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "40202605",
+     "dir": "+",
+     "who": "류마티스 질환 리뷰",
+     "says": "류마티스 관절염, 강직성 척추염, 골관절염에서 통증과 뻣뻣함이 줄었다고 정리했습니다.",
+     "trace": "alleviating pain, reducing stiffness, and improving mobility"
+    },
+    {
+     "pmid": "40560403",
+     "dir": "+",
+     "who": "고령 류마티스 관절염 리뷰",
+     "says": "사우나와 마사지가 통증을 덜고 유연성을 높인다고 정리했습니다.",
+     "trace": "sauna and massage therapies offer pain relief"
+    },
+    {
+     "pmid": "39903011",
+     "dir": "0",
+     "who": "만성 통증 리뷰",
+     "says": "유망하지만 통증이 줄어든다고 확인한 실험 근거는 드물다고 결론 냈습니다.",
+     "trace": "is scarce and warrants further investigation"
+    },
+    {
+     "pmid": "39446139",
+     "dir": "+",
+     "who": "스웨덴 북부 주민 971명 설문",
+     "says": "사우나를 하는 사람이 통증이 적다고 답했습니다.",
+     "trace": "self-reported pain"
+    },
+    {
+     "pmid": "42507891",
+     "dir": "+",
+     "who": "스웨덴 사우나 이용자 588명 설문",
+     "says": "여성은 통증이 줄었다고 답했고, 남성은 뚜렷한 변화가 없었습니다.",
+     "trace": "reduced perceived bodily pain"
+    },
+    {
+     "pmid": "41340471",
+     "dir": "+",
+     "who": "스웨덴 여성 이용자 384명 설문",
+     "says": "몸의 통증이 줄었다고 답했습니다.",
+     "trace": "reduced bodily pain"
+    },
+    {
+     "pmid": "42479061",
+     "dir": "+",
+     "who": "정기 이용자 11명 면담",
+     "says": "통증이 덜하다고 말했습니다.",
+     "trace": "pain relief, clarity of thought"
+    },
+    {
+     "pmid": "43053672",
+     "dir": "+",
+     "who": "스웨덴 이용자 8명 면담",
+     "says": "통증이 누그러진다고 말했습니다.",
+     "trace": "sauna bathing can alleviate pain"
+    }
+   ]
+  },
+  {
+   "id": "dementia",
+   "verdict": "unknown",
+   "q": "치매 위험이 줄어드나?",
+   "answer": "줄어든다고 정리한 리뷰가 있지만, 치매가 생기는지 직접 지켜본 연구는 모은 논문 가운데 없었습니다.",
+   "lanes": [
+    "위험 낮음",
+    "뚜렷하지 않음",
+    "위험 높음"
+   ],
+   "keys": "알츠하이머 기억력 인지 뇌 정신증",
+   "notes": [
+    {
+     "text": "치매가 아닌 정신증은, 핀란드 남성 2221명을 25.2년 지켜본 조사에서 일주일에 3~7번 하는 쪽의 위험이 더 낮았습니다.",
+     "pmid": "38718442"
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "38577299",
+     "dir": "+",
+     "who": "핀란드식 사우나 리뷰",
+     "says": "치매 위험이 줄어드는 것으로 나타났다고 정리했습니다.",
+     "trace": "thromboembolism, dementia, and respiratory conditions"
+    },
+    {
+     "pmid": "41848374",
+     "dir": "0",
+     "who": "환자 사례에서 나온 가설",
+     "says": "평생 더운 곳에서 일한 것이 뇌를 지켰을지 모른다는 가설입니다. 확인된 결과는 아닙니다.",
+     "trace": "may represent an overlooked contributor to resilience"
+    }
+   ]
+  },
+  {
+   "id": "immunity",
+   "verdict": "unknown",
+   "q": "면역력이 좋아지나?",
+   "answer": "하고 난 직후 면역세포 수가 잠깐 늘었다가 돌아왔습니다. 병에 덜 걸리는지는 이 논문들로 알 수 없습니다.",
+   "lanes": [
+    "늘었음",
+    "뚜렷하지 않음",
+    "줄었음"
+   ],
+   "keys": "감기 독감 면역 백혈구",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "42282896",
+     "dir": "+",
+     "who": "평균 50세 성인 51명",
+     "says": "73°C에서 30분을 보낸 직후 면역세포(호중구·림프구)가 늘었다가 30분 뒤 원래 수준으로 돌아왔습니다.",
+     "trace": "returned to baseline after 30 minutes"
+    },
+    {
+     "pmid": "40332494",
+     "dir": "0",
+     "who": "건강한 성인 20명",
+     "says": "더운물 목욕에서만 면역 반응이 나타났고, 사우나 두 종류에서는 보이지 않았습니다.",
+     "trace": "HWI was the only heating modality to elicit inflammatory and immune responses"
+    },
+    {
+     "pmid": "40041158",
+     "dir": "+",
+     "who": "건강한 젊은 성인 22명",
+     "says": "71.1°C 건식 사우나 장치에서 60분을 보낸 뒤 면역 신호 물질(IL-6)이 늘었습니다.",
+     "trace": "higher than CON"
+    },
+    {
+     "pmid": "38577299",
+     "dir": "+",
+     "who": "핀란드식 사우나 리뷰",
+     "says": "독감이나 두통 같은 증세가 덜할 수 있다고 정리했습니다.",
+     "trace": "COVID-19, headache and flu"
+    }
+   ]
+  },
+  {
+   "id": "how-often",
+   "verdict": "how",
+   "q": "얼마나 자주 해야 하나?",
+   "answer": "정해진 횟수는 없습니다. 핀란드 조사에서는 일주일에 3번 이상 한 사람이, 스웨덴 조사에서는 한 달에 1~4번만 한 사람도 결과가 좋았습니다.",
+   "lanes": [
+    "자주 할수록",
+    "가끔도 비슷"
+   ],
+   "keys": "횟수 빈도 일주일 주기",
+   "notes": [
+    {
+     "text": "네 편 모두 지켜보거나 설문한 연구입니다. 횟수를 정해 나눠 비교한 시험은 모은 논문 가운데 없었습니다."
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "38410962",
+     "dir": "+",
+     "who": "42~61세 핀란드 남성 2575명",
+     "says": "일주일에 3~7번 하는 사람의 사망 위험이 2번 이하로 하는 사람보다 낮았습니다.",
+     "trace": "3-7 sessions/week"
+    },
+    {
+     "pmid": "38718442",
+     "dir": "+",
+     "who": "42~61세 핀란드 남성 2221명",
+     "says": "일주일에 3~7번 하는 사람에게서 정신증이 더 적었습니다.",
+     "trace": "3-7 sessions/week"
+    },
+    {
+     "pmid": "38836690",
+     "dir": "+",
+     "who": "42~61세 남성 2012명",
+     "says": "일주일에 한 번 하는 사람보다 2~3번, 4~7번 하는 사람의 심폐 체력이 더 좋았습니다.",
+     "trace": "2-3 and 4-7 sauna sessions/wk"
+    },
+    {
+     "pmid": "39446139",
+     "dir": "0",
+     "who": "스웨덴 북부 주민 971명 설문",
+     "says": "한 달에 1~4번부터는 더 자주 해도 좋은 점이 늘지 않았습니다.",
+     "trace": "plateaued from 1-4 times per month"
+    }
+   ]
+  },
+  {
+   "id": "infrared",
+   "verdict": "how",
+   "q": "적외선 사우나도 똑같이 몸이 데워지나?",
+   "answer": "온도에 따라 다릅니다. 몸속 체온이 그대로인 실험도 있고, 1.4°C 오른 실험도 있습니다.",
+   "lanes": [
+    "체온 오름",
+    "그대로"
+   ],
+   "keys": "원적외선 온도 핀란드식 건식",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "39209309",
+     "dir": "+",
+     "who": "2형 당뇨병이 있는 12명",
+     "says": "60°C에서 40분을 보낸 뒤 몸속 체온이 38.0°C였습니다. 데우지 않았을 때는 36.6°C였습니다.",
+     "trace": "Body core and leg skin temperature were higher"
+    },
+    {
+     "pmid": "42533687",
+     "dir": "+",
+     "who": "건강한 성인 12명",
+     "says": "65°C에서 45분을 보내자 몸속 체온이 1.4°C 올랐습니다.",
+     "trace": "Rectal temperature increased by 1.4"
+    },
+    {
+     "pmid": "40332494",
+     "dir": "0",
+     "who": "건강한 성인 20명",
+     "says": "45~65°C 적외선 사우나 45분은 몸속 체온을 올리지 못했습니다. 80°C 일반 사우나는 0.4°C 올렸습니다.",
+     "trace": "Far infrared sauna heating was the least impactful on raising body core temperature"
+    },
+    {
+     "pmid": "40331900",
+     "dir": "0",
+     "who": "성인 10명",
+     "says": "45분 동안 피부와 근육만 데워지고 몸속 체온은 그대로였습니다.",
+     "trace": "There was no change in core temperature"
+    }
+   ]
+  },
+  {
+   "id": "cold-plunge",
+   "verdict": "how",
+   "q": "냉탕을 번갈아 하면 더 좋나?",
+   "answer": "덜 덥고 견디기는 쉬워집니다. 건강에 더 좋다는 근거는 아직 적습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "냉수 찬물 냉온욕 아이스배스",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "42390474",
+     "dir": "+",
+     "who": "건강한 성인 16명",
+     "says": "쉬는 시간에 20°C 물에 90초 들어가니 다음 사우나가 덜 덥고 견디기 쉬웠습니다.",
+     "trace": "making sauna more tolerable"
+    },
+    {
+     "pmid": "42667694",
+     "dir": "0",
+     "who": "냉온 교대 연구 21편",
+     "says": "혈압, 혈관, 혈당, 지질에 효과가 있다는 근거는 거의 없었습니다.",
+     "trace": "the evidence base is limited"
+    },
+    {
+     "pmid": "41893929",
+     "dir": "0",
+     "who": "온열·냉각 리뷰",
+     "says": "함께 하면 효과가 커지는지 서로 줄이는지 아직 모른다고 정리했습니다.",
+     "trace": "it remains uncertain whether combining these two stimuli"
+    },
+    {
+     "pmid": "43110188",
+     "dir": "0",
+     "who": "냉온 교대 리뷰",
+     "says": "번갈아 하는 것만의 특별한 효과는 아직 가설이라고 봤습니다.",
+     "trace": "more provisional claim"
+    }
+   ]
+  },
+  {
+   "id": "danger",
+   "verdict": "care",
+   "q": "위험할 수도 있나?",
+   "answer": "그렇습니다. 드물지만 80°C에서 30분 넘게 머문 뒤 열사병으로 숨진 사례가 보고됐습니다. 어지러우면 바로 나와야 합니다.",
+   "lanes": [
+    "탈 없었음",
+    "뚜렷하지 않음",
+    "해로웠음"
+   ],
+   "keys": "위험 부작용 사망 열사병 실신 어지러움 안전 주의",
+   "notes": [
+    {
+     "text": "탈이 없었던 시험은 모두 의료진이나 연구자가 지켜보는 가운데 했습니다."
+    }
+   ],
+   "papers": [
+    {
+     "pmid": "39660118",
+     "dir": "-",
+     "who": "61세 여성 사례",
+     "says": "80°C에서 30분 넘게 머문 뒤 의식을 잃었고, 38시간 뒤 숨졌습니다.",
+     "trace": "after spending more than 30 min in an 80"
+    },
+    {
+     "pmid": "39688619",
+     "dir": "-",
+     "who": "70대 중반 남성 사례",
+     "says": "90°C 사우나에서 정신을 잃고 반 시간 넘게 쓰러져 있다가 몸의 절반에 화상을 입어 숨졌습니다.",
+     "trace": "passed out in a public 90-degree sauna"
+    },
+    {
+     "pmid": "39773956",
+     "dir": "-",
+     "who": "환자 사례",
+     "says": "오래 머물다 심한 열사병으로 여러 장기가 상했지만 회복했습니다.",
+     "trace": "secondary to prolonged sauna use"
+    },
+    {
+     "pmid": "41827327",
+     "dir": "-",
+     "who": "응급의학 리뷰",
+     "says": "실신, 저혈압, 탈수로 인한 신장 이상, 넘어짐과 익수가 응급실에서 자주 보인다고 정리했습니다.",
+     "trace": "emergency clinicians frequently encounter patients"
+    },
+    {
+     "pmid": "38344040",
+     "dir": "-",
+     "who": "사우나를 가끔 하는 여대생 22명",
+     "says": "120°C까지 올린 실험에서 일부가 실신했습니다.",
+     "trace": "syncope that occurred in some of the surveyed women"
+    },
+    {
+     "pmid": "41794190",
+     "dir": "0",
+     "who": "고령자와 혈압약 복용자 중심 리뷰",
+     "says": "심각한 이상 반응은 드물었지만, 65세 이상을 따로 살핀 연구가 적다고 지적했습니다.",
+     "trace": "Serious acute adverse events were rare"
+    },
+    {
+     "pmid": "42113470",
+     "dir": "+",
+     "who": "만성 신장질환 환자 10명",
+     "says": "적외선 사우나 뒤 신장 기능과 손상 지표에 변화가 없었습니다.",
+     "trace": "no significant changes in kidney function"
+    },
+    {
+     "pmid": "41831305",
+     "dir": "+",
+     "who": "심부전 환자 18명",
+     "says": "의료진이 지켜보는 가운데 10주 동안 이상 반응이 없었습니다.",
+     "trace": "no adverse events"
+    },
+    {
+     "pmid": "40980348",
+     "dir": "+",
+     "who": "평균 79.5세 심부전 입원 환자 34명",
+     "says": "입원해 있는 동안 이상 반응이 없었습니다.",
+     "trace": "There were no adverse events during the hospital stay"
+    },
+    {
+     "pmid": "40511315",
+     "dir": "+",
+     "who": "심부전 입원 환자 17명",
+     "says": "다리 온열을 더한 재활에서 합병증이 없었습니다.",
+     "trace": "no complications were observed"
+    }
+   ]
+  },
+  {
+   "id": "too-hot",
+   "verdict": "care",
+   "q": "뜨거울수록 더 좋나?",
+   "answer": "아닙니다. 120°C에서는 기분이 나빠지고 실신한 사람도 있었습니다. 같은 실험의 80°C에서는 오히려 기분이 좋아졌습니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "부담 커짐"
+   ],
+   "keys": "온도 습도 고온 뢰일리",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "38344040",
+     "dir": "-",
+     "who": "사우나를 가끔 하는 여대생 22명",
+     "says": "연구진은 80°C를 권하고, 가끔 하는 사람에게 120°C는 권하지 않았습니다.",
+     "trace": "C is not advised in this group"
+    },
+    {
+     "pmid": "42694940",
+     "dir": "-",
+     "who": "건강한 성인 50명",
+     "says": "온도와 습도가 높을수록 심박수와 몸속 체온이 더 많이 올랐습니다.",
+     "trace": "Temperature and RH were independently associated with increases in HR"
+    },
+    {
+     "pmid": "39953332",
+     "dir": "-",
+     "who": "건강한 20대 20명",
+     "says": "쉬지 않고 60분 데운 쪽이 중간에 쉰 쪽보다 몸의 반응도 불편함도 컸습니다.",
+     "trace": "more unfavourable during CH"
+    }
+   ]
+  },
+  {
+   "id": "sperm",
+   "verdict": "care",
+   "q": "남성호르몬이나 정자에 영향이 있나?",
+   "answer": "남성호르몬은 잠깐 오르거나 그대로였습니다. 정자 상태는 나빠졌다가 회복됐다고 합니다.",
+   "lanes": [
+    "좋아짐",
+    "뚜렷하지 않음",
+    "나빠짐"
+   ],
+   "keys": "테스토스테론 난임 불임",
+   "notes": [],
+   "papers": [
+    {
+     "pmid": "41406341",
+     "dir": "-",
+     "who": "남성 건강 리뷰",
+     "says": "테스토스테론은 잠깐 오르기도 했고, 정자 지표는 나빠졌다가 되돌아왔다고 정리했습니다.",
+     "trace": "reversible adverse effects on sperm parameters"
+    },
+    {
+     "pmid": "41630126",
+     "dir": "0",
+     "who": "운동선수 테스토스테론 리뷰",
+     "says": "사우나는 테스토스테론을 올리지도 내리지도 않는 것으로 봤습니다.",
+     "trace": "sauna bathing appears to be neutral"
+    }
+   ]
+  }
+ ],
+ "aside": {
+  "42213968": "찜질 패드를 쓴 실험으로, 사우나 연구는 아닙니다",
+  "40748694": "온수 바지로 다리만 데운 시험으로, 사우나 연구는 아닙니다",
+  "39049501": "격투기 선수의 탈수 검사 연구로, 사우나는 땀을 빼는 수단이었습니다",
+  "41320841": "탈수시키는 방법을 시험한 연구로, 건강 효과를 본 것은 아닙니다",
+  "38716581": "유전자와 지방산 연구로, 임신 중 사우나 이용은 조건 하나로만 다뤘습니다",
+  "38273883": "사우나를 흉내 낸 음악 연구로, 실제 사우나를 하지는 않았습니다",
+  "41677572": "예쁜꼬마선충 연구 리뷰로, 사람을 대상으로 한 결과가 아닙니다",
+  "38496149": "온수 욕조 사망 사고를 다룬 리뷰입니다",
+  "39554929": "채식을 중심으로 여러 치료를 섞어, 사우나만의 몫은 알 수 없습니다",
+  "38540640": "냉각·적외선·광선 처치를 섞어, 사우나만의 몫은 알 수 없습니다",
+  "40832012": "상담 치료를 함께 받은 환자 1명의 사례라, 온열만의 몫은 알 수 없습니다"
+ },
+ "snapshot": {
+  "38271083": {
+   "title": "The vascular response to acute sauna heating is similar in young and middle-aged adults.",
+   "title_ko": "급성 사우나 가열에 대한 혈관 반응은 청년 및 중년 성인에서 유사합니다.",
+   "journal": "Journal of applied physiology (Bethesda, Md. : 1985)",
+   "year": "2024",
+   "evidence": "원저(유형 미표기)"
+  },
+  "38344040": {
+   "title": "The influence of extreme thermal stress on the physiological and psychological characteristics of young women who sporadically use the sauna: practical implications for the safe use of the sauna.",
+   "title_ko": "극심한 열스트레스가 산발적으로 사우나를 이용하는 젊은 여성의 생리적, 심리적 특성에 미치는 영향: 사우나의 안전한 이용을 위한 실무적 시사점.",
+   "journal": "Frontiers in public health",
+   "year": "2023",
+   "evidence": "원저(유형 미표기)"
+  },
+  "38410962": {
+   "title": "Sauna bathing and mortality risk: unraveling the interaction with systolic blood pressure in a cohort of Finnish men.",
+   "title_ko": "사우나 목욕과 사망 위험: 핀란드 남성 집단에서 수축기 혈압과의 상호 작용을 밝혀냅니다.",
+   "journal": "Scandinavian cardiovascular journal : SCJ",
+   "year": "2024",
+   "evidence": "코호트 연구(추정)"
+  },
+  "38577299": {
+   "title": "The multifaceted benefits of passive heat therapies for extending the healthspan: A comprehensive review with a focus on Finnish sauna.",
+   "title_ko": "건강 수명 연장을 위한 수동 온열 요법의 다면적 이점: 핀란드식 사우나에 초점을 맞춘 종합적인 검토입니다.",
+   "journal": "Temperature (Austin, Tex.)",
+   "year": "2024",
+   "evidence": "리뷰"
+  },
+  "38718442": {
+   "title": "Frequent sauna bathing and psychosis: Interrelationship with cardiorespiratory fitness.",
+   "title_ko": "잦은 사우나 목욕과 정신병: 심폐능력과의 상관관계.",
+   "journal": "Journal of psychiatric research",
+   "year": "2024",
+   "evidence": "코호트 연구(추정)"
+  },
+  "38836690": {
+   "title": "Enhancing Cardiorespiratory Fitness Through Sauna Bathing: Insights From the Kuopio Ischemic Heart Disease Prospective Study.",
+   "title_ko": "사우나 목욕을 통한 심폐 건강 강화: Kuopio 허혈성 심장병 전향적 연구에서 얻은 통찰.",
+   "journal": "Journal of cardiopulmonary rehabilitation and prevention",
+   "year": "2024",
+   "evidence": "코호트 연구(추정)"
+  },
+  "39209309": {
+   "title": "A Single Sauna Session Does Not Improve Postprandial Blood Glucose Handling in Individuals with Type 2 Diabetes Mellitus: A Cross-Over, Randomized, Controlled Trial.",
+   "title_ko": "단일 사우나 세션은 제2형 당뇨병 환자의 식후 혈당 처리를 개선하지 않습니다: 교차, 무작위, 대조 시험.",
+   "journal": "Experimental and clinical endocrinology & diabetes : official journal, German Society of Endocrinology [and] German Diabetes Association",
+   "year": "2024",
+   "evidence": "무작위 대조 시험(RCT)"
+  },
+  "39373667": {
+   "title": "Repeated passive heat treatment increases muscle tissue capillarization, but does not affect postprandial muscle protein synthesis rates in healthy older adults.",
+   "title_ko": "반복적인 수동 열 치료는 근육 조직의 모세혈관 형성을 증가시키지만 건강한 노인의 식후 근육 단백질 합성 속도에는 영향을 미치지 않습니다.",
+   "journal": "The Journal of physiology",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "39446139": {
+   "title": "Sauna bathing in northern Sweden: results from the MONICA study 2022.",
+   "title_ko": "스웨덴 북부의 사우나 목욕: 2022년 MONICA 연구 결과.",
+   "journal": "International journal of circumpolar health",
+   "year": "2024",
+   "evidence": "원저(유형 미표기)"
+  },
+  "39545999": {
+   "title": "Influence of hydrotherapy on change in weight: a narrative review.",
+   "title_ko": "체중 변화에 대한 수치료의 영향: 서사적 검토.",
+   "journal": "International journal of biometeorology",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "39607529": {
+   "title": "Effects of thermal interventions on skeletal muscle adaptations and regeneration: perspectives on epigenetics: a narrative review.",
+   "title_ko": "골격근 적응 및 재생에 대한 열 개입의 효과: 후생유전학에 대한 관점: 서사적 검토.",
+   "journal": "European journal of applied physiology",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "39660118": {
+   "title": "Death after sauna-case report of a heat stroke associated subarachnoid hemorrhage.",
+   "title_ko": "사우나 후 ​​사망 - 열사병 관련 지주막하 출혈 사례 보고.",
+   "journal": "Frontiers in cardiovascular medicine",
+   "year": "2024",
+   "evidence": "증례 보고"
+  },
+  "39688619": {
+   "title": "Lack of gastric emptying at autopsy eleven days after heat trauma in the sauna- a forensic autopsy case report.",
+   "title_ko": "사우나 열외상 11일 후 부검 시 위 배출 부족 - 법의학적 부검 사례 보고.",
+   "journal": "Forensic science, medicine, and pathology",
+   "year": "2025",
+   "evidence": "증례 보고"
+  },
+  "39762944": {
+   "title": "The effect of post-exercise heat exposure (passive heat acclimation) on endurance exercise performance: a systematic review and meta-analysis.",
+   "title_ko": "운동 후 열 노출(수동 열 순응)이 지구력 운동 성능에 미치는 영향: 체계적 검토 및 메타 분석.",
+   "journal": "BMC sports science, medicine & rehabilitation",
+   "year": "2025",
+   "evidence": "메타분석(추정)"
+  },
+  "39773956": {
+   "title": "Severe heat stroke with multiorgan failure following collapse in a sauna.",
+   "title_ko": "사우나에서 쓰러진 후 다기관 부전을 동반한 심각한 열사병입니다.",
+   "journal": "BMJ case reports",
+   "year": "2025",
+   "evidence": "증례 보고"
+  },
+  "39819110": {
+   "title": "Passive heat therapy for cardiovascular disease: current evidence and future directions.",
+   "title_ko": "심혈관 질환에 대한 수동적 온열 요법: 현재의 증거와 미래의 방향.",
+   "journal": "Applied physiology, nutrition, and metabolism = Physiologie appliquee, nutrition et metabolisme",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "39903011": {
+   "title": "Optimizing Chronic Pain Treatment: A Summary of Infrequently Investigated Therapeutic Interventions for Modulating Pain.",
+   "title_ko": "만성 통증 치료 최적화: 통증 조절을 위해 자주 조사되지 않는 치료 중재 요약.",
+   "journal": "Pain physician",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "39953332": {
+   "title": "The acute effects of continuous and intermittent whole-body passive heating on cardiovascular disease risk indicators in healthy and young males and females.",
+   "title_ko": "건강하고 젊은 남성과 여성의 심혈관 질환 위험 지표에 대한 지속적이고 간헐적인 전신 수동 가열의 급성 영향.",
+   "journal": "European journal of applied physiology",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40041158": {
+   "title": "Facial cooling improves thermal perceptions and maintains the interleukin-6 response during passive heating: A sex comparison.",
+   "title_ko": "얼굴 냉각은 열 인식을 향상시키고 수동 가열 중에 인터루킨-6 반응을 유지합니다. 성별 비교.",
+   "journal": "Temperature (Austin, Tex.)",
+   "year": "2025",
+   "evidence": "무작위 시험(추정)"
+  },
+  "40104529": {
+   "title": "Effects of repeated use of post-exercise infrared sauna on neuromuscular performance and muscle hypertrophy.",
+   "title_ko": "운동 후 적외선 사우나의 반복 사용이 신경근 성능과 근육 비대에 미치는 영향.",
+   "journal": "Frontiers in sports and active living",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40202605": {
+   "title": "Sauna therapy in rheumatic diseases: mechanisms, potential benefits, and cautions.",
+   "title_ko": "류마티스 질환의 사우나 요법: 메커니즘, 잠재적 이점 및 주의 사항.",
+   "journal": "Rheumatology international",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "40331900": {
+   "title": "Muscle temperature increases during a single far infrared sauna session without changes in intestinal temperature.",
+   "title_ko": "장내 온도 변화 없이 원적외선 사우나 1회 세션 동안 근육 온도가 상승합니다.",
+   "journal": "Journal of applied physiology (Bethesda, Md. : 1985)",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40332494": {
+   "title": "Comparison of thermoregulatory, cardiovascular, and immune responses to different passive heat therapy modalities.",
+   "title_ko": "다양한 수동 온열 치료 방식에 대한 체온 조절, 심혈관 및 면역 반응의 비교.",
+   "journal": "American journal of physiology. Regulatory, integrative and comparative physiology",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40511315": {
+   "title": "A controlled clinical trial of leg thermal therapy in conjunction with standard cardiac rehabilitation in patients with decompensated heart failure.",
+   "title_ko": "비보상성 심부전 환자를 대상으로 표준 심장 재활과 함께 다리 온열 요법을 실시하는 통제된 임상 시험입니다.",
+   "journal": "Journal of physical therapy science",
+   "year": "2025",
+   "evidence": "임상시험(추정)"
+  },
+  "40538474": {
+   "title": "Differences in the Effectiveness of Different Physical Therapy Modalities in the Treatment of Delayed-Onset Muscle Soreness: A Systematic Review and Bayesian Network Meta-Analysis.",
+   "title_ko": "지연 발병 근육통 치료에서 다양한 물리 치료 방식의 효과 차이: 체계적 검토 및 베이지안 네트워크 메타 분석.",
+   "journal": "Journal of pain research",
+   "year": "2025",
+   "evidence": "메타분석(추정)"
+  },
+  "40560403": {
+   "title": "Physical activity of older patients with rheumatoid arthritis.",
+   "title_ko": "류마티스관절염 노인환자의 신체활동.",
+   "journal": "Rheumatology international",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "40566470": {
+   "title": "Passive Heat Stimuli as a Systemic Training in Elite Endurance Athletes: A New Strategy to Promote Greater Metabolic Flexibility.",
+   "title_ko": "엘리트 지구력 운동선수의 체계적 훈련으로서의 수동적 열 자극: 더 큰 대사 유연성을 촉진하는 새로운 전략.",
+   "journal": "Journal of functional morphology and kinesiology",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40611569": {
+   "title": "Regular postexercise sauna bathing does not improve heart rate variability: A multi-arm randomized controlled trial.",
+   "title_ko": "정기적인 운동 후 사우나 목욕은 심박수 변동성을 개선하지 않습니다: 다중 팔 무작위 대조 시험.",
+   "journal": "Physiological reports",
+   "year": "2025",
+   "evidence": "무작위 대조 시험(RCT)"
+  },
+  "40617059": {
+   "title": "Acute effects of heat intervention and hybrid exercise on protein synthesis, ribosome biogenesis and autophagy.",
+   "title_ko": "단백질 합성, 리보솜 생물 발생 및 자가포식에 대한 열 개입 및 하이브리드 운동의 급성 효과.",
+   "journal": "Journal of thermal biology",
+   "year": "2025",
+   "evidence": "동물 실험(추정)"
+  },
+  "40879771": {
+   "title": "Japanese steam sand bath heat therapy mediates comparable reductions in blood pressure with smaller discomfort and respiratory strains than hot water immersion and sauna.",
+   "title_ko": "일본의 모래찜질 온열요법은 뜨거운 물에 담그거나 사우나에 비해 불편함과 호흡 곤란이 적고 혈압을 비슷한 수준으로 낮추는 효과가 있습니다.",
+   "journal": "European journal of applied physiology",
+   "year": "2026",
+   "evidence": "무작위 대조 시험(RCT)"
+  },
+  "40914321": {
+   "title": "Hot spring and sauna use for improving blood lipid profiles: A systematic review and expert consensus on efficacy and recommendations.",
+   "title_ko": "혈중 지질 개선을 위한 온천 및 사우나 이용: 효능 및 권장 사항에 대한 체계적 검토 및 전문가 합의.",
+   "journal": "Complementary therapies in medicine",
+   "year": "2025",
+   "evidence": "체계적 문헌고찰"
+  },
+  "40926789": {
+   "title": "Salivary cortisol response to post-exercise infrared sauna declines over time.",
+   "title_ko": "운동 후 적외선 사우나에 대한 타액 코티솔 반응은 시간이 지남에 따라 감소합니다.",
+   "journal": "Temperature (Austin, Tex.)",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "40980348": {
+   "title": "Effect of Inpatient Cardiac Rehabilitation Combined with Waon Therapy on Exercise Capacity in Elderly Patients with Heart Failure: A Pilot Study.",
+   "title_ko": "와온요법과 병용한 입원환자 심장재활이 노인 심부전 환자의 운동 능력에 미치는 영향: 예비 연구.",
+   "journal": "Physical therapy research",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "41032138": {
+   "title": "Effects of Post-Exercise Heat Exposure on Acute Recovery and Training-Induced Performance Adaptations: A Systematic Review.",
+   "title_ko": "운동 후 열 노출이 급성 회복 및 훈련으로 인한 성능 적응에 미치는 영향: 체계적인 검토.",
+   "journal": "Sports medicine - open",
+   "year": "2025",
+   "evidence": "체계적 문헌고찰"
+  },
+  "41049507": {
+   "title": "Non-acute effects of passive heating interventions on cardiometabolic risk and vascular health: systematic review and meta-analysis of randomized controlled trials.",
+   "title_ko": "심장 대사 위험 및 혈관 건강에 대한 수동 가열 중재의 비급성 효과: 무작위 대조 시험의 체계적인 검토 및 메타 분석.",
+   "journal": "American journal of preventive cardiology",
+   "year": "2025",
+   "evidence": "메타분석(추정)"
+  },
+  "41146956": {
+   "title": "A Randomized Trial Testing a Novel Mind and Body Intervention for Depression: Cognitive Behavioral Therapy (CBT) and Whole-Body Hyperthermia (WBH).",
+   "title_ko": "우울증에 대한 새로운 정신 및 신체 중재를 테스트하는 무작위 시험: 인지 행동 치료(CBT) 및 전신 온열요법(WBH).",
+   "journal": "Global advances in integrative medicine and health",
+   "year": "2025",
+   "evidence": "무작위 시험(추정)"
+  },
+  "41320841": {
+   "title": "Reliability of achieving target dehydration levels using a portable infrared sauna protocol in healthy young adults.",
+   "title_ko": "건강한 젊은 성인의 휴대용 적외선 사우나 프로토콜을 사용하여 목표 탈수 수준을 달성하는 신뢰성.",
+   "journal": "Journal of the International Society of Sports Nutrition",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "41340471": {
+   "title": "Women's perceptions of sauna bathing and its impact on health and well-being: insights from a cross-sectional study.",
+   "title_ko": "사우나 목욕에 대한 여성의 인식과 그것이 건강 및 웰빙에 미치는 영향: 단면적 연구를 통한 통찰.",
+   "journal": "International journal of circumpolar health",
+   "year": "2025",
+   "evidence": "단면 연구(추정)"
+  },
+  "41406341": {
+   "title": "A systematic appraisal of emerging alternative therapies in men's health and wellness.",
+   "title_ko": "남성의 건강과 웰니스 분야에서 새롭게 떠오르는 대체 치료법에 대한 체계적인 평가입니다.",
+   "journal": "Canadian Urological Association journal = Journal de l'Association des urologues du Canada",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41426898": {
+   "title": "The Role of Sauna Bathing in Ischemic Heart Disease: A Narrative Review of Therapeutic Potential, Physiological Mechanisms, and Emerging Clinical Applications.",
+   "title_ko": "허혈성 심장 질환에서 사우나 목욕의 역할: 치료 잠재력, 생리학적 메커니즘 및 새로운 임상 적용에 대한 서술적 검토.",
+   "journal": "Cureus",
+   "year": "2025",
+   "evidence": "리뷰"
+  },
+  "41461792": {
+   "title": "Acute Finnish sauna heating and cold water immersion effects on cardiovascular dynamic response in normotensive women.",
+   "title_ko": "정상 혈압 여성의 심혈관 역학 반응에 대한 급성 핀란드 사우나 난방 및 냉수 침수 효과.",
+   "journal": "Scientific reports",
+   "year": "2025",
+   "evidence": "원저(유형 미표기)"
+  },
+  "41630126": {
+   "title": "Testosterone-Optimizing Strategies in Athletes.",
+   "title_ko": "운동선수의 테스토스테론 최적화 전략.",
+   "journal": "Sports health",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41679164": {
+   "title": "Sauna culture improves physical and mental wellbeing in the UK through social connection and ritual.",
+   "title_ko": "사우나 문화는 사회적 연결과 의식을 통해 영국의 신체적, 정신적 웰빙을 향상시킵니다.",
+   "journal": "Social science & medicine (1982)",
+   "year": "2026",
+   "evidence": "단면 연구(추정)"
+  },
+  "41794190": {
+   "title": "Acute blood pressure responses and safety considerations in heat therapy interventions: A narrative review.",
+   "title_ko": "열 치료 중재 시 급성 혈압 반응 및 안전 고려사항: 서사적 검토.",
+   "journal": "Complementary therapies in medicine",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41827327": {
+   "title": "Acute Heat Exposure-Related Illness: A Unified Emergency Medicine Framework for Hot Baths, Hot Springs, and Saunas-A Narrative Review.",
+   "title_ko": "급성 열 노출 관련 질병: 온수 목욕, 온천 및 사우나에 대한 통합 응급 의학 프레임워크 - 내러티브 검토.",
+   "journal": "Journal of clinical medicine",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41831305": {
+   "title": "Effects of Sauna bathing on Exercise Capacity and Muscle Function in HFpEF.",
+   "title_ko": "사우나 목욕이 HFpEF의 운동능력과 근육기능에 미치는 영향.",
+   "journal": "European journal of heart failure",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "41848374": {
+   "title": "Lifelong heat exposure as a potential contributor to Alzheimer's disease resilience.",
+   "title_ko": "평생 열 노출은 알츠하이머병 회복력에 대한 잠재적 기여 요인입니다.",
+   "journal": "Journal of Alzheimer's disease : JAD",
+   "year": "2026",
+   "evidence": "증례 보고(추정)"
+  },
+  "41854926": {
+   "title": "Medical effects of balneotherapy for managing diabetes and obesity: a review.",
+   "title_ko": "당뇨병 및 비만 관리를 위한 온천요법의 의학적 효과: 검토.",
+   "journal": "International journal of biometeorology",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41893929": {
+   "title": "Heat and cold interventions: unveiling synergistic and counteractive mechanisms for health benefits - a narrative review.",
+   "title_ko": "더위와 추위 개입: 건강상의 이점을 위한 시너지 및 대응 메커니즘 공개 - 서사적 검토.",
+   "journal": "International journal of biometeorology",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "41899724": {
+   "title": "Effects of Bathtub Bathing and Sauna Practices on Cardiovascular and Systemic Health: A Narrative Review.",
+   "title_ko": "욕조 목욕 및 사우나 관행이 심혈관 및 전신 건강에 미치는 영향: 서사적 검토.",
+   "journal": "International journal of environmental research and public health",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "42034392": {
+   "title": "Passive heat intervention research in women: Systematic review and audit of female representation.",
+   "title_ko": "여성의 수동적 열 개입 연구: 여성 대표에 대한 체계적인 검토 및 감사.",
+   "journal": "Experimental physiology",
+   "year": "2026",
+   "evidence": "체계적 문헌고찰(추정)"
+  },
+  "42113470": {
+   "title": "Acute effects of passive heat exposure on vascular function and exercise capacity in patients with chronic kidney disease.",
+   "title_ko": "만성 신장 질환 환자의 혈관 기능 및 운동 능력에 대한 수동적 열 노출의 급성 영향.",
+   "journal": "American journal of physiology. Heart and circulatory physiology",
+   "year": "2026",
+   "evidence": "무작위 대조 시험(RCT)"
+  },
+  "42167335": {
+   "title": "Novel Exercise-based Strategies for Lowering Blood Pressure.",
+   "title_ko": "혈압을 낮추기 위한 새로운 운동 기반 전략.",
+   "journal": "International journal of sports medicine",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "42282896": {
+   "title": "Acute Finnish sauna heat exposure induces stronger immune cell than cytokine responses.",
+   "title_ko": "급성 핀란드 사우나 열 노출은 사이토카인 반응보다 더 강한 면역 세포를 유도합니다.",
+   "journal": "Temperature (Austin, Tex.)",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "42390474": {
+   "title": "Thermal and cardiovascular responses to sauna are attenuated by adding cold water immersion to cooling breaks.",
+   "title_ko": "사우나에 대한 열 및 심혈관 반응은 냉각 휴식 시간에 찬물 침수를 추가함으로써 약화됩니다.",
+   "journal": "Experimental physiology",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "42479061": {
+   "title": "Mental Well-Being and Regular Sauna Bathing: A Phenomenological Study of Psychological Experiences and Perceived Impact.",
+   "title_ko": "정신 웰빙과 정기적인 사우나 목욕: 심리적 경험과 인지된 영향에 대한 현상학적 연구.",
+   "journal": "Qualitative health research",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "42507891": {
+   "title": "Sauna bathing: motivations, perceived benefits, and gender differences- a descriptive health promotion study.",
+   "title_ko": "사우나 목욕: 동기, 인지된 이점 및 성별 차이-기술적 건강 증진 연구.",
+   "journal": "International journal of circumpolar health",
+   "year": "2026",
+   "evidence": "단면 연구(추정)"
+  },
+  "42533687": {
+   "title": "Far-infrared sauna exposure at 65°C elevates core temperature.",
+   "title_ko": "65°C의 원적외선 사우나는 심부 체온을 상승시킵니다.",
+   "journal": "Experimental physiology",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "42667694": {
+   "title": "Cardiometabolic effects of contrast therapy: A systematic review.",
+   "title_ko": "조영제 요법의 심장 대사 효과: 체계적인 검토.",
+   "journal": "Experimental physiology",
+   "year": "2026",
+   "evidence": "체계적 문헌고찰(추정)"
+  },
+  "42694940": {
+   "title": "Temperature and humidity independently influence thermoregulatory responses during Finnish sauna bathing.",
+   "title_ko": "온도와 습도는 핀란드식 사우나 목욕 중 체온 조절 반응에 독립적으로 영향을 미칩니다.",
+   "journal": "Temperature (Austin, Tex.)",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "42781584": {
+   "title": "Hydrotherapy for Overweight and Obesity: A Systematic Review of Anthropometric and Lipid Outcomes.",
+   "title_ko": "과체중 및 비만에 대한 수치료: 인체 측정 및 지질 결과에 대한 체계적인 검토.",
+   "journal": "Cureus",
+   "year": "2026",
+   "evidence": "체계적 문헌고찰(추정)"
+  },
+  "42934391": {
+   "title": "Post-Exercise Thermal Interventions and Nocturnal Sleep in Athletes: A Narrative Review of the Potential Underlying Physiological Mechanisms.",
+   "title_ko": "운동선수의 운동 후 온열 중재 및 야간 수면: 잠재적인 기본 생리적 메커니즘에 대한 서술적 검토.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "year": "2026",
+   "evidence": "리뷰"
+  },
+  "43020269": {
+   "title": "Effects of Sauna Bathing on NMR-Based Metabolomic Profiles.",
+   "title_ko": "NMR 기반 대사 프로필에 대한 사우나 목욕의 효과.",
+   "journal": "Mayo Clinic proceedings",
+   "year": "2026",
+   "evidence": "무작위 시험(추정)"
+  },
+  "43030112": {
+   "title": "Phase Angle, Skeletal Muscle Function, and Molecular Phenotype in HFpEF: A Subanalysis of the SAUNA-HFpEF Study.",
+   "title_ko": "HFpEF의 위상각, 골격근 기능 및 분자 표현형: SAUNA-HFpEF 연구의 하위 분석.",
+   "journal": "Nutrients",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "43053672": {
+   "title": "Sauna bathing as a health intervention: a qualitative study of personal experiences.",
+   "title_ko": "건강 중재로서의 사우나 목욕: 개인 경험에 대한 질적 연구.",
+   "journal": "International journal of circumpolar health",
+   "year": "2026",
+   "evidence": "원저(유형 미표기)"
+  },
+  "43110188": {
+   "title": "Warm and cold: thermal contrast therapy, interoceptive regulation, and relief-based reward.",
+   "title_ko": "따뜻함과 차가움: 열 대조 요법, 인터셉터 조절, 완화 기반 보상.",
+   "journal": "Physiology & behavior",
+   "year": "2027",
+   "evidence": "리뷰"
+  },
+  "43138188": {
+   "title": "Sauna professionals exhibit differences in explosive jump performance and respiratory exchange ratio: A cross-sectional study.",
+   "title_ko": "사우나 전문가는 폭발적인 점프 성능과 호흡 교환 비율에 차이가 있음을 보여줍니다. 단면 연구.",
+   "journal": "PloS one",
+   "year": "2026",
+   "evidence": "관찰 연구"
+  }
+ }
+}
