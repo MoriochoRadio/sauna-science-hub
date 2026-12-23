@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -386,7 +386,7 @@
       ],
       "doi": "10.7759/cureus.115048",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42781584/",
-      "evidence": "리뷰",
+      "evidence": "체계적 문헌고찰(추정)",
       "is_clinical": false,
       "categories": [
         "대사·체중",
@@ -661,20 +661,20 @@
     },
     {
       "pmid": "42045791",
-      "title": "Response to: \"Feasibility, multiplicity, and the interpretation of pilot findings in SAUNA-HFpEF\".",
-      "title_ko": "응답: \"SAUNA-HFpEF의 파일럿 결과에 대한 타당성, 다중성 및 해석\".",
+      "title": "Response to: 'Feasibility, multiplicity, and the interpretation of pilot findings in SAUNA-HFpEF'.",
+      "title_ko": "",
       "abstract": "",
       "abstract_ko": "",
       "journal": "European journal of heart failure",
       "year": "2026",
-      "volume": "",
-      "issue": "",
-      "pages": "",
+      "volume": "28",
+      "issue": "8",
+      "pages": "1717-1718",
       "authors": [
         "Bekfani Tarek",
         "Schmeisser Alexander",
         "Anker Stefan D",
-        "Braun-Dullaues Ruediger C"
+        "Braun-Dullaeus Ruediger C"
       ],
       "doi": "10.1093/ejhf/xuag136",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42045791/",
@@ -705,7 +705,7 @@
       ],
       "doi": "10.1113/EP093346",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42034392/",
-      "evidence": "리뷰",
+      "evidence": "체계적 문헌고찰(추정)",
       "is_clinical": false,
       "categories": [
         "심혈관",
@@ -767,15 +767,15 @@
     },
     {
       "pmid": "41889337",
-      "title": "Sauna Therapy in HFpEF: More than Just Heat?",
-      "title_ko": "HFpEF의 사우나 치료: 단순한 열 그 이상인가요?",
+      "title": "Sauna therapy in HFpEF: more than just heat?",
+      "title_ko": "",
       "abstract": "",
       "abstract_ko": "",
       "journal": "European journal of heart failure",
       "year": "2026",
-      "volume": "",
-      "issue": "",
-      "pages": "",
+      "volume": "28",
+      "issue": "8",
+      "pages": "1713-1715",
       "authors": [
         "Haaf Philip",
         "Ukena Christian",
@@ -836,7 +836,7 @@
       ],
       "doi": "10.1177/13872877261433226",
       "url": "https://pubmed.ncbi.nlm.nih.gov/41848374/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "증례 보고(추정)",
       "is_clinical": false,
       "categories": [
         "인지·뇌"
@@ -844,18 +844,18 @@
     },
     {
       "pmid": "41831305",
-      "title": "Effects of Sauna bathing on Exercise Capacity and Muscle Function in HFpEF.",
-      "title_ko": "사우나 목욕이 HFpEF의 운동능력과 근육기능에 미치는 영향.",
-      "abstract": "BACKGROUND AND AIMS: Treatment options to improve exercise capacity in heart failure with preserved ejection fraction (HFpEF) are limited. We hypothesized that sauna bathing enhances exercise performance, skeletal muscle function, body composition, and quality of life (QoL) in HFpEF. However, benefits may decline after discontinuation. SAUNA-HFpEF is the first prospective mechanistic, translational pilot study investigating feasibility, safety, and efficacy of supervised sauna bathing in stable HFpEF outpatients. METHODS: Participants completed 10 weeks of sauna sessions (60°C, twice weekly), with duration progressively increased from 8 to 15 minutes. Blood pressure and heart rate were monitored three times per session. Assessments were performed at baseline, end of study (after 10 weeks intervention), and 3 months after sauna withdrawal (follow-up), including echocardiography, cardiopulmonary exercise testing, 6-minute walk test (6MWT), quadriceps strength testing, QoL questionnaires (SF-36, HADS, EQ-5D), laboratory testing, and body composition. Skeletal muscle biopsies were collected at baseline and at end of study to explore structural and metabolic mechanisms. RESULTS: Eighteen patients completed the study with 97% adherence and no adverse events. Peak VO2 and 6MWT improved [(18.2±5.1 to 20.6±5.7 ml/min/kg, p<0.001), 494±95 to 527±111m (p=0.006)], as did anaerobic threshold, quadriceps strength, diastolic function (E/e´), HADS-depression-score, and SF-36 social functioning; p<0.05). At follow-up, peak VO2 and anaerobic threshold declined compared to end of study (p<0.01). Body fat mass decreased continuously. Muscle biopsies showed anabolic/metabolic upregulation and catabolism downregulation. CONCLUSION: Sauna bathing was safe, feasible, and improved exercise capacity, body composition, muscle function, and QoL in HFpEF. Benefits diminished after withdrawal. A large multicentre controlled randomized trial is currently being planned.",
-      "abstract_ko": "배경 및 목적: 박출률 보존(HFpEF) 심부전의 운동 능력을 향상시키기 위한 치료 옵션은 제한되어 있습니다. 우리는 사우나 목욕이 HFpEF의 운동 성능, 골격근 기능, 신체 구성 및 삶의 질(QoL)을 향상시킨다는 가설을 세웠습니다. 단, 중단 후 혜택이 줄어들 수 있습니다. SAUNA-HFpEF는 안정적인 HFpEF 외래환자를 대상으로 사우나 목욕 감독의 타당성, 안전성 및 효능을 조사하는 최초의 전향적 기계적, 병진적 파일럿 연구입니다. 방법: 참가자들은 10주간의 사우나 세션(60°C, 주 2회)을 완료했으며 기간은 8분에서 15분으로 점차 늘어났습니다. 혈압과 심박수는 세션당 3회 모니터링되었습니다. 평가는 기준선, 연구 종료(10주 개입 후) 및 사우나 중단 후 3개월(추적)에 수행되었으며 여기에는 심초음파, 심폐 운동 테스트, 6분 걷기 테스트(6MWT), 대퇴사두근 근력 테스트, QoL 설문지(SF-36, HADS, EQ-5D), 실험실 테스트 및 체성분이 포함됩니다. 골격근 생검은 구조적 및 대사 메커니즘을 탐색하기 위해 기준선과 연구가 끝날 때 수집되었습니다. 결과: 18명의 환자가 97%의 순응도와 부작용 없이 연구를 완료했습니다. 최고 VO2 및 6MWT는 무산소 역치, 대퇴사두근 근력, 확장기 기능(E/e'), HADS-우울증-점수 및 SF-36 사회적 기능과 마찬가지로 개선되었습니다[(18.2±5.1에서 20.6±5.7ml/min/kg, p<0.001), 494±95에서 527±111m(p=0.006)]. p<0.05). 추적 조사에서 최대 VO2 및 무산소 역치는 연구 종료에 비해 감소했습니다(p<0.01). 체지방량이 지속적으로 감소했습니다. 근육 생검에서는 동화/대사 상향 조절과 이화 작용 하향 조절이 나타났습니다. 결론: 사우나 목욕은 안전하고 실행 가능했으며 HFpEF의 운동 능력, 신체 구성, 근육 기능 및 삶의 질을 향상시켰습니다. 탈퇴 후 혜택이 감소됩니다. 대규모 다기관 대조 무작위 시험이 현재 계획 중입니다.",
+      "title": "Effects of sauna bathing on exercise capacity and muscle function in HFpEF (SAUNA-HFpEF).",
+      "title_ko": "",
+      "abstract": "AIMS: Treatment options to improve exercise capacity in heart failure with preserved ejection fraction (HFpEF) are limited. We hypothesized that sauna bathing enhances exercise performance, skeletal muscle function, body composition, and quality of life (QoL) in HFpEF. However, benefits may decline after discontinuation. SAUNA-HFpEF is the first prospective mechanistic, translational pilot study investigating feasibility, safety, and efficacy of supervised sauna bathing in stable HFpEF outpatients. METHODS: Participants completed 10 weeks of sauna sessions (60°C, twice weekly), with duration progressively increased from 8 to 15 min. Blood pressure and heart rate were monitored three times per session. Assessments were performed at baseline, end-of-study (after 10 weeks intervention), and 3 months after sauna withdrawal (follow-up), including echocardiography, cardiopulmonary exercise testing, 6-min walk test (6MWT), quadriceps strength testing, QoL questionnaires [SF-36, Hospital Anxiety and Depression Scale (HADS), EQ-5D], laboratory testing, and body composition. Skeletal muscle biopsies were collected at baseline and at end-of-study to explore structural and metabolic mechanisms. RESULTS: Eighteen patients completed the study with 97% adherence and no adverse events. Peak VO2 and 6MWT improved [(18.2 ± 5.1 to 20.6 ± 5.7 ml/min/kg, P < .001), 494 ± 95 to 527 ± 111 m (P = .006)], as did anaerobic threshold, quadriceps strength, diastolic function (E/e´), HADS-depression score, and SF-36 social functioning; P < .05. At follow-up, peak VO2 and anaerobic threshold declined compared with end-of-study (P < .01). Body fat mass decreased continuously. Muscle biopsies showed anabolic/metabolic up-regulation and catabolism down-regulation. CONCLUSION: Sauna bathing was safe, feasible, and improved exercise capacity, body composition, muscle function, and QoL in HFpEF. Benefits diminished after withdrawal. A large multicentre controlled randomized trial is currently being planned.",
+      "abstract_ko": "",
       "journal": "European journal of heart failure",
       "year": "2026",
-      "volume": "",
-      "issue": "",
-      "pages": "",
+      "volume": "28",
+      "issue": "8",
+      "pages": "1699-1712",
       "authors": [
         "Bekfani Tarek",
-        "Abo Hwach Ammar",
+        "Hwach Ammar Abo",
         "Moebert Ricarda",
         "Seibel Sophia",
         "Burger Alina",
@@ -863,7 +863,7 @@
       ],
       "doi": "10.1093/ejhf/xuag082",
       "url": "https://pubmed.ncbi.nlm.nih.gov/41831305/",
-      "evidence": "무작위 시험(추정)",
+      "evidence": "원저(유형 미표기)",
       "is_clinical": false,
       "categories": [
         "심혈관",
@@ -1432,7 +1432,7 @@
       ],
       "doi": "10.1016/j.aimed.2024.08.018",
       "url": "https://pubmed.ncbi.nlm.nih.gov/40832012/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "증례 보고(추정)",
       "is_clinical": false,
       "categories": [
         "인지·뇌",
@@ -1460,7 +1460,7 @@
       ],
       "doi": "10.1016/j.jtherbio.2025.104169",
       "url": "https://pubmed.ncbi.nlm.nih.gov/40617059/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "동물 실험(추정)",
       "is_clinical": false,
       "categories": [
         "회복·운동",
@@ -1544,7 +1544,7 @@
       ],
       "doi": "10.2147/JPR.S519242",
       "url": "https://pubmed.ncbi.nlm.nih.gov/40538474/",
-      "evidence": "리뷰",
+      "evidence": "메타분석(추정)",
       "is_clinical": false,
       "categories": [
         "회복·운동"
@@ -1962,7 +1962,7 @@
       ],
       "doi": "10.1113/JP286986",
       "url": "https://pubmed.ncbi.nlm.nih.gov/39373667/",
-      "evidence": "단면 연구(추정)",
+      "evidence": "원저(유형 미표기)",
       "is_clinical": false,
       "categories": [
         "심혈관",
@@ -2044,7 +2044,7 @@
       ],
       "doi": "10.1177/15598276241281475",
       "url": "https://pubmed.ncbi.nlm.nih.gov/39554929/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "증례 보고(추정)",
       "is_clinical": false,
       "categories": [
         "심혈관",
@@ -2102,7 +2102,7 @@
       ],
       "doi": "10.1136/bmjsem-2024-002185",
       "url": "https://pubmed.ncbi.nlm.nih.gov/39411024/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "증례 보고(추정)",
       "is_clinical": false,
       "categories": [
         "기타"
@@ -2126,7 +2126,7 @@
       ],
       "doi": "10.1111/sms.14701",
       "url": "https://pubmed.ncbi.nlm.nih.gov/39049501/",
-      "evidence": "코호트 연구(추정)",
+      "evidence": "원저(유형 미표기)",
       "is_clinical": false,
       "categories": [
         "기타"
@@ -2151,7 +2151,7 @@
       ],
       "doi": "10.1097/HCR.0000000000000876",
       "url": "https://pubmed.ncbi.nlm.nih.gov/38836690/",
-      "evidence": "무작위 시험(추정)",
+      "evidence": "코호트 연구(추정)",
       "is_clinical": false,
       "categories": [
         "심혈관",
@@ -2177,7 +2177,7 @@
       ],
       "doi": "10.1016/j.jpsychires.2024.04.044",
       "url": "https://pubmed.ncbi.nlm.nih.gov/38718442/",
-      "evidence": "원저(유형 미표기)",
+      "evidence": "코호트 연구(추정)",
       "is_clinical": false,
       "categories": [
         "인지·뇌",
