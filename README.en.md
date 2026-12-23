@@ -2,7 +2,7 @@
 
 🇰🇷 [한국어](README.md) · 🇬🇧 English
 
-**A serverless static archive that automatically collects sauna and heat-therapy research from PubMed every day, translates it into Korean, and grades it by level of evidence.**
+**A serverless static site that answers "is sauna really good for you?" with PubMed papers: 21 questions, each showing how strong its evidence is and linking to the original papers.** (The site itself is in Korean.)
 GitHub Actions handles the entire collect → translate → build → deploy pipeline, with zero operating cost and zero API keys.
 
 🔗 **Live**: https://moriochoradio.github.io/sauna-science-hub/
@@ -11,22 +11,23 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 
 ## What It Shows
 
-- **90-odd sauna and heat-therapy studies** — cardiovascular, mortality, cognition, metabolism, recovery, mental health, pain and inflammation, and more (newest first from PubMed)
-- **Evidence-level labels** — RCTs, clinical trials, meta-analyses, and cohort studies labeled tier 1–5 by publication type. A five-segment evidence bar beside each paper is read before the title (tier 1 = all five filled); keyword-estimated tiers are drawn as outlines
-- **Korean translation + original toggle** — machine-translated Korean and the English abstract side by side, switchable with a button
-- **Evidence map by topic** — a topic × evidence-tier table where circle size shows the number of papers; click a cell to filter to that combination (collapsed on phones to a tier-distribution bar)
-- **Paper list** — evidence bar, tier and study design | year, journal, title, topics, a three-line abstract (expand button), authors and PubMed/DOI links
+- **Answers by question** (first view) — 21 questions such as "does it lower blood pressure?", grouped by verdict (likely helpful · mixed · no clear effect · too early to tell · how to do it · cautions). Opening one lists each supporting paper with who was studied and what was found
+- **Evidence bars** (harvest plot) — one bar per paper; its lane is the direction of the result and its height is the study-design tier, so you see at once how many papers point which way and how solid they are. Estimated designs are drawn as outlines
+- **Papers** (second view) — the latest 90 papers with translated abstracts, tiers 1–5, study design and PubMed/DOI links, plus which answers cite each paper
+- **Topic × tier overview** — a table where circle size shows the number of papers; click a cell to filter to that combination
 
 ## Features
 
 | Feature | Description |
 |------|------|
-| Search | Live search across titles, abstracts, journals, and authors (query highlighting) |
+| Search | Searches answers and papers (titles, abstracts, journals, authors) together; if no answer matches, Enter goes to the paper list |
+| Answer ↔ paper | Jump from an answer to a paper's abstract and from a paper to the answers citing it; Back returns to where you were |
+| New papers | Show only papers that arrived after the answers were last reviewed |
 | Topic filters | Cardiovascular · mortality · cognition · metabolism · respiratory · recovery · mental health · pain · inflammation |
 | Evidence-tier filter | Tiers 1–5 · unrated (also selectable from the evidence map) |
 | Study-design filters | RCT / clinical trials / meta-analyses & reviews / observational studies |
 | Sorting | Newest · by evidence level · clinical trials first |
-| Shareable links | Search, filters and sort are kept in the URL (`q`·`cat`·`grp`·`grade`·`sort`) |
+| Shareable links | Search, filters and sort are kept in the URL (`q`·`cat`·`grp`·`grade`·`sort`·`new`); `#q-id` opens an answer and `#p-PMID` opens a paper |
 | View settings | Original (EN) ↔ Korean, light/dark mode (follows the device by default; your choice is stored locally) |
 
 ## How It Works
@@ -41,7 +42,7 @@ GitHub Actions handles the entire collect → translate → build → deploy pip
 ```
 
 1. **`collect.py`** — searches and collects the latest sauna-related research via PubMed E-utilities, assigns evidence tiers from the publication type (PublicationType) and topic categories from title/abstract keywords. Titles and abstracts are machine-translated into Korean, with the `translations.json` cache used first. Papers that mention a sauna only in passing (gay-sauna sexual-health surveys, combat-sport weight-cut surveys, the murine "SAUNA model" acronym, etc.) are removed by a relevance filter. PubMed 429/5xx/timeouts are retried with backoff (staying under 3 requests/s without a key), and a failed or empty collection never overwrites the existing `research.json` — the run is failed (to alert) only once that lasts 3+ days past the last successful collection.
-2. **`build.py`** — reads `research.json` and generates a finished static `index.html` with search, filters, sorting, and dark mode built in (no browser-side data parsing).
+2. **`build.py`** — reads `research.json` and `answers.json` (the answers) and generates a finished static `index.html` with search, filters, sorting, and dark mode built in (no browser-side data parsing).
 3. **`daily.yml`** — runs the two steps above daily, commits data only when it has changed, and deploys to GitHub Pages. It also redeploys on push.
 
 ## Why It's Built This Way — Technical Choices Q&A
@@ -62,7 +63,14 @@ A. Paid translation APIs were ruled out under the zero-cost principle. Instead, 
 A. HTTP requests, XML/JSON parsing, and HTML generation are perfectly doable with `urllib`, `xml.etree`, and `json`. With zero dependencies there's no install step in CI, and locally it runs with nothing but Python — fewer breakable parts in a pipeline that runs every day.
 
 **Q. Why include evidence-level labeling?**
-A. With health information, credibility varies enormously with study design, so distinguishing tiers from RCTs and meta-analyses (tier 1) down to observational and cross-sectional studies (tier 4 and below) is what makes it a true "evidence-based archive". Tier assignment maps PubMed's own publication types directly, ruling out arbitrary judgment. The one exception: recent papers whose publication type is still only 'Journal Article' get a design guessed from title/abstract keywords, marked '(추정)' (estimated) and shown one tier lower (with no clue, they are shown as '원저(유형 미표기)' — untyped original article, unrated).
+A. With health information, credibility varies enormously with study design, so distinguishing tiers from RCTs and meta-analyses (tier 1) down to observational and cross-sectional studies (tier 4 and below) is what makes it a true "evidence-based archive". Tier assignment maps PubMed's own publication types directly, ruling out arbitrary judgment. Two exceptions: a paper typed only as 'Review' whose title says systematic review or meta-analysis follows its title, treated as an estimate; and recent papers whose publication type is still only 'Journal Article' get a design guessed from title/abstract keywords, marked '(추정)' (estimated) and shown one tier lower (with no clue, they are shown as '원저(유형 미표기)' — untyped original article, unrated). Sentences such as "future randomized trials are needed" are ignored when guessing, since they do not describe the paper's own design.
+
+**Q. Who wrote the answers?**
+A. They were written with AI from the 90 abstracts, and the site says so. Full texts were not read and no medical expert has reviewed them. To keep invented claims out, every cited paper carries a verbatim fragment of its abstract (`trace`), and tests check that fragment and every number in the answers against the abstracts. Answers do not change automatically: new papers go to the list only, and the first view announces how many have arrived.
+
+## Editing the Answers
+
+All answers live in `data/answers.json`; the bot never touches it. `python3 scripts/answers.py` refreshes the citation metadata and prints the PMIDs that arrived since the last review. Add a line to a question's `papers` (`dir` `+`/`0`/`-`, `who`, `says`, `trace`), adjust the answer and verdict if the balance changed, run `python3 scripts/answers.py --reviewed YYYY-MM-DD` to mark the current list as read, then run the tests and `build.py`.
 
 ## Running Locally
 
@@ -71,7 +79,7 @@ A. With health information, credibility varies enormously with study design, so 
 ```bash
 python3 scripts/collect.py   # PubMed collection + Korean translation (requires internet)
 python3 scripts/build.py     # Generate index.html
-python3 -m unittest discover -s tests   # Collector tests (no network)
+python3 -m unittest discover -s tests   # Collector and answer tests (no network)
 # Open the generated index.html in a browser
 ```
 
@@ -85,12 +93,18 @@ sauna-science-hub/
 ├─ .github/workflows/daily.yml   # Daily automated collection · build · deploy
 ├─ scripts/
 │  ├─ collect.py                 # PubMed collection + evidence/topic classification + Korean translation (cached)
+│  ├─ grades.py                  # Evidence tiers and the tier bar
+│  ├─ answers.py                 # Answers → HTML, citation refresh
 │  └─ build.py                   # Static site generator
-├─ tests/test_collect.py         # Relevance filter, retry and keep-on-empty tests
+├─ tests/
+│  ├─ test_collect.py            # Relevance filter, retry and keep-on-empty tests
+│  └─ test_answers.py            # Checks answers against the abstracts; design-guess tests
 ├─ data/
+│  ├─ answers.json               # Answers by question (edited by hand)
 │  ├─ research.json              # Collected paper metadata
 │  └─ translations.json          # Translation cache
 ├─ index.html                    # Build output (auto-generated)
+├─ og.png                        # Link preview image
 └─ README.md
 ```
 
