@@ -118,14 +118,23 @@ _DESIGN_HINTS = [
     (r"\bmeta-?analys[ie]s\b", "메타분석(추정)"),
     (r"\bsystematic (?:literature )?review\b", "체계적 문헌고찰(추정)"),
     (r"\b(?:this|narrative|scoping|literature|integrative|critical|umbrella) review\b", "리뷰(추정)"),
+    (r"\bcase (?:report|series|study)\b", "증례 보고(추정)"),
+    (r"\bC57BL|\b(?:fe)?male mice\b|\bsprague|\bwistar rats?\b", "동물 실험(추정)"),
     (r"(?<!non-)\brandomi[sz]ed\b|\brandomly (?:assigned|allocated)\b", "무작위 시험(추정)"),
     (r"\b(?:clinical|controlled|pilot|feasibility|single-arm) trial\b", "임상시험(추정)"),
     (r"\bcase-control\b", "환자-대조 연구(추정)"),
-    (r"\bcohort\b", "코호트 연구(추정)"),
-    (r"\bcross-sectional\b", "단면 연구(추정)"),
+    (r"\bcohort (?:study|design|analysis)\b|\bprospective (?:cohort|study)\b|\bprospective population-based study\b"
+     r"|\bpopulation-based prospective study\b", "코호트 연구(추정)"),
+    (r"\bcross-sectional\b(?! area)", "단면 연구(추정)"),
 ]
 DESIGN_HINTS = [(re.compile(p, re.I), label) for p, label in _DESIGN_HINTS]
 TITLE_REVIEW = re.compile(r"\breview\b", re.I)
+# "앞으로 무작위 대조 시험이 필요하다"처럼 다음 연구를 말하는 문장은 이 논문의 설계가 아니다.
+# 12-23 점검에서 관찰연구(38836690)와 대조군 없는 시험(41831305)이 이 문장 때문에 '무작위 시험'으로 잡혀 있었다.
+_NEXT_STUDY = re.compile(
+    r"\b(?:future|warrant(?:s|ed)?|needed|need for|planned|replicat\w+|further (?:research|stud\w+|trials?|\S+ trials?)|"
+    r"(?:is|are) required|call(?:s|ed)? for)\b", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 
 
 def guess_design(title, abstract):
@@ -135,10 +144,24 @@ def guess_design(title, abstract):
             return label
     if TITLE_REVIEW.search(title):
         return "리뷰(추정)"
+    own = " ".join(x for x in _SENTENCE.split(abstract or "") if not _NEXT_STUDY.search(x))
     for pat, label in DESIGN_HINTS:
-        if pat.search(abstract):
+        if pat.search(own):
             return label
     return UNTYPED
+
+
+def refine_label(label, title, abstract):
+    """출판 유형으로 정한 라벨을 제목으로 한 번 더 다듬는다. build.py 도 이미 저장된 데이터에 같은 규칙을 쓴다.
+    - 유형이 없거나 추정이던 논문은 지금 규칙으로 다시 추정한다.
+    - PubMed 가 'Review' 로만 표시했지만 제목이 체계적 문헌고찰·메타분석이면 그 유형으로 추정한다."""
+    if not label or label == UNTYPED or label.endswith("(추정)"):
+        return guess_design(title, abstract)
+    if label == "리뷰":
+        for pat, hint in DESIGN_HINTS[:2]:
+            if pat.search(title):
+                return hint
+    return label
 
 
 def load_cache():
@@ -471,8 +494,7 @@ def parse_article(art):
            or _text(cite, "./ELocationID[@EIdType='doi']"))
     pubtypes = [_text(pt, ".") for pt in art.findall(".//PublicationTypeList/PublicationType")]
     evidence = next((lbl for pt, lbl in EVIDENCE_LABELS.items() if pt in pubtypes), "")
-    if not evidence:
-        evidence = guess_design(title, abstract)
+    evidence = refine_label(evidence, title, abstract)
     # 시험 '계획서'(Clinical Trial Protocol)는 결과가 없으므로 임상 근거로 세지 않는다.
     is_clinical = any(("Trial" in pt or "Clinical" in pt or "Randomized" in pt) and "Protocol" not in pt
                       for pt in pubtypes)
