@@ -1,120 +1,139 @@
-# 🧖 Sauna Science Hub
+<img src="docs/readme/banner_en.png" width="100%" alt="Sauna Science Hub — sauna questions answered with PubMed papers. Solo personal project, Jul – Dec 2026, built with AI coding tools, not medical advice. 21 questions · 90 papers (reviewed 2026-12-23, 68 papers cited), 166 of 167 scheduled runs succeeded (2026-07-09 to 12-23), no server and no API key (GitHub Actions + Pages). On the right, the first screen of the site">
 
-🇰🇷 [한국어](README.md) · 🇬🇧 English
+<div align="center">
 
-**A serverless static site that answers "is sauna really good for you?" with PubMed papers: 21 questions, each showing how strong its evidence is and linking to the original papers.** (The site itself is in Korean.)
-GitHub Actions handles the entire collect → translate → build → deploy pipeline, with zero operating cost and zero API keys.
+[![Daily Update](https://github.com/MoriochoRadio/sauna-science-hub/actions/workflows/daily.yml/badge.svg)](https://github.com/MoriochoRadio/sauna-science-hub/actions/workflows/daily.yml) ![Python](https://img.shields.io/badge/Python-3.11_standard_library-3776AB?logo=python&logoColor=white) ![PubMed](https://img.shields.io/badge/PubMed-E--utilities-326599) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-scheduled_once_a_day-2088FF?logo=githubactions&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-static_site-222222?logo=githubpages&logoColor=white)
 
-🔗 **Live**: https://moriochoradio.github.io/sauna-science-hub/
+**See it live → [moriochoradio.github.io/sauna-science-hub](https://moriochoradio.github.io/sauna-science-hub/)** (in Korean)
 
-**Tech stack**: Python 3 standard library only (`urllib` · `xml.etree` · `json` — zero external dependencies) · PubMed E-utilities · keyless machine translation (cached) · GitHub Actions · GitHub Pages
+[한국어](README.md) | **English**
 
-## What It Shows
+</div>
 
-- **Answers by question** (first view) — 21 questions such as "does it lower blood pressure?", grouped by verdict (likely helpful · mixed · no clear effect · too early to tell · how to do it · cautions). Opening one lists each supporting paper with who was studied and what was found
-- **Evidence bars** (harvest plot) — one bar per paper; its lane is the direction of the result and its height is the study-design tier, so you see at once how many papers point which way and how solid they are. Estimated designs are drawn as outlines
-- **Papers** (second view) — the latest 90 papers with translated abstracts, tiers 1–5, study design and PubMed/DOI links, plus which answers cite each paper
-- **Topic × tier overview** — a table where circle size shows the number of papers; click a cell to filter to that combination
+> [!IMPORTANT]
+> A solo personal project. It is for information, not medical advice, and the answers were written by AI from paper abstracts (the short summaries) only, so no full text was read and no medical expert reviewed them. The code and the answers were made with AI coding tools (22 commits from my account, from Aug 2026 on, carry a Claude co-author line); what I did and what AI did are listed [below](#work-split-with-ai).
 
-## Features
+## At a glance
 
-| Feature | Description |
-|------|------|
-| Search | Searches answers and papers (titles, abstracts, journals, authors) together; if no answer matches, Enter goes to the paper list |
-| Answer ↔ paper | Jump from an answer to a paper's abstract and from a paper to the answers citing it; Back returns to where you were |
-| New papers | Show only papers that arrived after the answers were last reviewed |
-| Topic filters | Cardiovascular · mortality · cognition · metabolism · respiratory · recovery · mental health · pain · inflammation |
-| Evidence-tier filter | Tiers 1–5 · unrated (also selectable from the evidence map) |
-| Study-design filters | RCT / clinical trials / meta-analyses & reviews / observational studies |
-| Sorting | Newest · by evidence level · clinical trials first |
-| Shareable links | Search, filters and sort are kept in the URL (`q`·`cat`·`grp`·`grade`·`sort`·`new`); `#q-id` opens an answer and `#p-PMID` opens a paper |
-| View settings | Original (EN) ↔ Korean, light/dark mode (follows the device by default; your choice is stored locally) |
+<table>
+<tr><th width="130" align="left">Intent</th><td>See on one screen whether sauna is really good for you: for each question, which papers found which result and how solid those studies are</td></tr>
+<tr><th align="left">Period · Team</th><td>Jul – Dec 2026 · solo · personal project (commits from my account on 7 days; a scheduled job runs once a day in between)</td></tr>
+<tr><th align="left">Stack</th><td>Python 3.11 (standard library only) · PubMed E-utilities · unittest · GitHub Actions · GitHub Pages</td></tr>
+<tr><th align="left">My role</th><td><b>Set the topic and requirements · ran and checked the changes made by AI coding tools before accepting them · set up GitHub Pages deployment</b></td></tr>
+<tr><th align="left">Key results</th><td><b>21</b> questions answered, citing <b>68</b> papers (reviewed 2026-12-23, out of the latest 90)<br><b>166 of 167</b> scheduled runs succeeded (2026-07-09 to 12-23, GitHub Actions run history)<br>Collection, translation, build and deployment run in one workflow, with no server and no API key (scheduled once a day)</td></tr>
+</table>
 
-## How It Works
+<p align="center">
+<a href="#1-why-i-built-it">Why I built it</a> ·
+<a href="#2-what-it-does">What it does</a> ·
+<a href="#3-how-i-built-it">How I built it</a> ·
+<a href="#4-results-and-limits">Results and limits</a> ·
+<a href="#5-review">Review</a> ·
+<a href="#code-and-running-it">Code and running it</a>
+</p>
 
+## 1. Why I built it
+
+How far health information can be trusted depends a lot on study design. For sauna too, the same question has papers reporting an improvement next to papers reporting no clear effect, and new papers keep appearing in English on PubMed (the U.S. National Library of Medicine's search service for medical papers).
+
+| Problem | Today | This project |
+|---|---|---|
+| **Weight&nbsp;of&nbsp;evidence** | To tell a randomized controlled trial (participants split at random and compared) from a survey, you look it up paper by paper | Assigns tiers 1 – 5 (tier 1 is the most solid design) from the publication type PubMed attaches to each paper (randomized controlled trial · observational study · review, and so on). Tiers guessed from keywords are marked "estimated" |
+| **Mixed&nbsp;results** | You gather the papers on one question and compare their directions yourself | For each question, papers stand as bars in three columns (improved · unclear · worsened) so they can be compared at a glance |
+| **Language&nbsp;and&nbsp;recency** | Abstracts are in English and new papers keep appearing | Re-collects the latest 90 papers once a day and machine-translates titles and abstracts into Korean, with the original shown alongside |
+
+## 2. What it does
+
+The latest 90 sauna papers collected from PubMed go in, and a one-page site with answers to 21 questions and the list of papers comes out. Each bar on an answer is one paper: its column is the direction of the result and its height is the study-design tier.
+
+<img src="docs/readme/screens_en.png" width="100%" alt="Three screens of the deployed site captured at phone width (2026-12-24); the site text is Korean. 1 Answers by question: under the title 'Is sauna really good for you?', a caution line (do not use a sauna after drinking…) and groups by verdict (may help 2 · mixed 5 · unclear effect 3…), then the first question 'Does it help people with heart disease?' with bars (improved 3 · unclear 2 · worsened 0). 2 Open an answer: the answer to 'Does blood pressure go down?' with bars (down 6 · unclear 5 · up 2), and for each paper its tier, participants, a one-line summary and a PubMed link. 3 Paper list: 90 papers, toggles for Korean/original and summary/title only, cards for a tier-4 review and a tier-1 randomized controlled trial">
+
+| User | What they can do |
+|---|---|
+| **Someone curious about sauna** | Scan 21 questions such as "Does blood pressure go down?" grouped by verdict, open an answer, and follow each paper to PubMed |
+| **Someone who wants the papers** | Search the latest 90 papers, filter by topic · evidence tier · study design, and read translated and original abstracts. The filter state can be shared as a URL |
+| **Someone maintaining the repo** | When a new paper arrives, add one evidence row to `data/answers.json`, check it against the abstract with the tests, and rebuild |
+
+## 3. How I built it
+
+One GitHub Actions workflow runs everything from collection to deployment on a once-a-day schedule. The answers do not change automatically: what AI summarized from the abstracts changes only through commits from my account. Each of the 116 evidence rows carries a phrase copied word for word from the abstract, and the tests check that the phrase and every number in the answer really appear in the abstract.
+
+```mermaid
+flowchart LR
+    P[PubMed<br/>E-utilities] --> C[Collect · relevance filter<br/>collect.py]
+    C --> G[Evidence tier · topic<br/>auto-classified]
+    G --> T[Korean translation<br/>cache first]
+    T --> B[Static site build<br/>build.py]
+    R[Topic · requirements<br/>set by me] --> A[21 answers<br/>AI summary · abstract-match tests]
+    A --> V[Checked, then accepted<br/>commits from my account]
+    V --> B
+    B --> D[GitHub Pages<br/>deployed on every run]
+    classDef mine fill:#FFFFFF,stroke:#C8322B,stroke-width:3px,color:#C8322B
+    classDef plain fill:#FFFFFF,stroke:#9AA0A8,stroke-width:1px,color:#2B3038
+    class R,V mine
+    class P,C,G,T,B,A,D plain
 ```
-        ┌──────────── GitHub Actions (daily schedule + on push) ────────────────┐
-        │                                                                        │
-  collect.py ──────────► data/research.json ──► build.py ──► index.html ──► Pages deploy
- (PubMed E-utilities      (paper metadata)      (static site   (finished HTML)
-  collection + Korean   + translations.json cache  generator)
-  translation)
-```
 
-1. **`collect.py`** — searches and collects the latest sauna-related research via PubMed E-utilities, assigns evidence tiers from the publication type (PublicationType) and topic categories from title/abstract keywords. Titles and abstracts are machine-translated into Korean, with the `translations.json` cache used first. Papers that mention a sauna only in passing (gay-sauna sexual-health surveys, combat-sport weight-cut surveys, the murine "SAUNA model" acronym, etc.) are removed by a relevance filter. PubMed 429/5xx/timeouts are retried with backoff (staying under 3 requests/s without a key), and a failed or empty collection never overwrites the existing `research.json` — the run is failed (to alert) only once that lasts 3+ days past the last successful collection.
-2. **`build.py`** — reads `research.json` and `answers.json` (the answers) and generates a finished static `index.html` with search, filters, sorting, and dark mode built in (no browser-side data parsing).
-3. **`daily.yml`** — runs the two steps above daily, commits data only when it has changed, and deploys to GitHub Pages. It also redeploys on push.
+<p align="center"><sub>Thick red border = steps I set, or checked before accepting · grey = automated steps built with AI coding tools, and content AI summarized</sub></p>
 
-## Why It's Built This Way — Technical Choices Q&A
+### Work split with AI
 
-**Q. Why a serverless static site?**
-A. Server rendering is waste for an archive whose data changes once a day. `build.py` produces finished HTML at build time, so the browser renders it directly with no parsing, and with free hosting (GitHub Pages) the operating cost is zero.
+| | Work |
+|---|---|
+| **AI&nbsp;coding&nbsp;tools** | Collector · site generator · workflow · test code, the screen redesigns, reading the 90 abstracts and writing the answers, document drafts. 22 of the 27 commits from my account (from Aug 2026 on) carry a Claude co-author line; the tool used for the first 5 (Jul 2026) is not recorded |
+| **Me** | Set the topic and requirements, ran and checked the changes AI made before accepting them, set up GitHub Pages deployment |
 
-**Q. Why GitHub Actions?**
-A. Cron scheduling, manual runs, push triggers, and deployment (Pages) are all handled by a single workflow file, and collected data lands as commits, giving history tracking too. To keep bot commits and local pushes from clashing, a `git pull --rebase --autostash` runs before committing.
+<table>
+<tr><th width="90" align="left">Situation</th><td>Searching on the word <code>sauna</code> pulled in papers whose abstracts mention it only once, as a place or a means. As of 2026-11-16, <b>28</b> of the 90 listed papers were not sauna research (sexual behaviour surveys · combat-sport weight-cut surveys · the acronym SAUNA, and so on).</td></tr>
+<tr><th align="left">Action</th><td>Added exclusion terms for off-topic subjects to the query, and a step after collection that judges relevance in order: title → index terms → abstract. It now searches 150 papers, filters them, and lists only the latest 90, and the rules are pinned down by tests (written with AI coding tools).</td></tr>
+<tr><th align="left">Result</th><td>In the 2026-12-23 run, <b>25 of the 150 papers found were filtered out</b> and 90 were listed. The ID and reason for each filtered paper stay in the run log.</td></tr>
+</table>
 
-**Q. Why PubMed E-utilities as the data source?**
-A. PubMed is the right source for the "evidence-based" concept of covering only peer-reviewed research, and E-utilities is an official API that's free to use without a key. Its publication-type metadata (RCT, meta-analysis, cohort, etc.) is also what made automatic evidence-tier (1–5) labeling possible.
+## 4. Results and limits
 
-**Q. Why keyless machine translation + a cache?**
-A. Paid translation APIs were ruled out under the zero-cost principle. Instead, translations are cached in `translations.json`, so even with daily runs, already-translated papers are never retranslated — avoiding rate limits and cutting run time at once. If a translation fails, the value is left empty and the original text is shown as-is (the site doesn't break).
+| Item | Result |
+|---|---|
+| Collection | Latest 150 papers searched → 25 that are not sauna research excluded → **90** published (2026-12-23 run log) |
+| Answers | **21** questions · **68** papers used in answers (66 in evidence rows · 2 only in side notes) · 9 left out because they are not sauna research or the share due to sauna cannot be told · 13 kept in the list only (reviewed 2026-12-23) |
+| Scheduled runs | **166 of 167** scheduled runs succeeded (the 168 days from 2026-07-09 to 12-23; GitHub ran no scheduled job on 2026-12-03). The one failure was a PubMed server error (HTTP 500) on 2026-11-05; retries and keeping the existing data were added afterwards |
+| Translation | Uses Google Translate's unofficial keyless endpoint (gtx). Of the 40 runs (37 scheduled · 3 push) from the scheduled run of 2026-11-16, the day rate-limit handling was added, to 12-23, 13 needed new translations and 9 of those were deferred to a later run by rate limiting (HTTP 429). As of 2026-12-24, 3 titles and 1 abstract are shown in the original |
+| Tests | 57 (collector 34 · answers 23). All passed at the last commit from my account (2026-12-23); PubMed then revised the wording of one abstract, so 1 fails as of 2026-12-24 |
 
-**Q. Why only the Python standard library?**
-A. HTTP requests, XML/JSON parsing, and HTML generation are perfectly doable with `urllib`, `xml.etree`, and `json`. With zero dependencies there's no install step in CI, and locally it runs with nothing but Python — fewer breakable parts in a pipeline that runs every day.
+> [!WARNING]
+> **Limits** — The answers were written by AI from abstracts only; no full text was read and no medical expert reviewed them. Only the latest 90 papers are collected, so older studies are not included. A tier reflects study design only and says nothing about effect size or whether a conclusion is right, and of the 90 papers 29 are unrated and 20 have a tier estimated from keywords (2026-12-23 collection). Translation does not go through an official API, so text stays in the original when it is rate-limited, and no step checks translation quality. The tests are not part of the scheduled workflow, so nothing alerts when an abstract changes and no longer matches an answer.
 
-**Q. Why include evidence-level labeling?**
-A. With health information, credibility varies enormously with study design, so distinguishing tiers from RCTs and meta-analyses (tier 1) down to observational and cross-sectional studies (tier 4 and below) is what makes it a true "evidence-based archive". Tier assignment maps PubMed's own publication types directly, ruling out arbitrary judgment. Two exceptions: a paper typed only as 'Review' whose title says systematic review or meta-analysis follows its title, treated as an estimate; and recent papers whose publication type is still only 'Journal Article' get a design guessed from title/abstract keywords, marked '(추정)' (estimated) and shown one tier lower (with no clue, they are shown as '원저(유형 미표기)' — untyped original article, unrated). Sentences such as "future randomized trials are needed" are ignored when guessing, since they do not describe the paper's own design.
+## 5. Review
 
-**Q. Who wrote the answers?**
-A. They were written with AI from the 90 abstracts, and the site says so. Full texts were not read and no medical expert has reviewed them. To keep invented claims out, every cited paper carries a verbatim fragment of its abstract (`trace`), and tests check that fragment and every number in the answers against the abstracts. Answers do not change automatically: new papers go to the list only, and the first view announces how many have arrived. As of 2026-12-23, 68 of the 90 papers are used in answers, 9 are left out because they are not sauna studies or the sauna effect cannot be isolated, and 13 appear only in the list because they have no abstract or fit no question.
+I learned a way to keep publishing on every scheduled run even when translation or collection partly fails, by **falling back to the original text or the existing data instead of stopping**. I also learned that in a repo where a scheduled job commits, `git pull --rebase --autostash` is needed right before the job pushes so that it does not collide with my pushes.
 
-## Editing the Answers
+**If I did it again** I would put the abstract-match tests into the scheduled workflow, so that I find out the same day when an abstract on PubMed changes and no longer matches the evidence phrase in an answer.
 
-All answers live in `data/answers.json`; the bot never touches it. `python3 scripts/answers.py` refreshes the citation metadata and prints the PMIDs that arrived since the last review. Add a line to a question's `papers` (`dir` `+`/`0`/`-`, `who`, `says`, `trace`), adjust the answer and verdict if the balance changed (`caution` is the warning always shown on the first view), run `python3 scripts/answers.py --reviewed YYYY-MM-DD` to mark the current list as read, then run the tests and `build.py`.
+## Code and running it
 
-## Running Locally
-
-> All you need is Python 3. No external libraries to install.
+| Location | Contents |
+|---|---|
+| [`scripts/collect.py`](scripts/collect.py) | PubMed collection (through E-utilities, its public query API) · relevance filter · evidence tier and topic classification · translation cache |
+| [`scripts/build.py`](scripts/build.py) · [`answers.py`](scripts/answers.py) · [`grades.py`](scripts/grades.py) | Static site build · answers and bars · tier table |
+| [`data/`](data/) | `research.json` (latest 90 papers) · `translations.json` (translation cache) · `answers.json` (the answers; the scheduled job never touches it) |
+| [`tests/`](tests/) | Collector 34 · answers 23 (no network needed) |
+| [`.github/workflows/daily.yml`](.github/workflows/daily.yml) | Scheduled once a day (also on push and manual runs): collect → build → data commit → deploy |
+| [`index.html`](index.html) | Build output. This file is the site |
 
 ```bash
-python3 scripts/collect.py   # PubMed collection + Korean translation (requires internet)
-python3 scripts/build.py     # Generate index.html
-python3 -m unittest discover -s tests   # Collector and answer tests (no network)
-# Open the generated index.html in a browser
+python -m unittest discover -s tests   # 57 tests (no network needed; 1 fails as of 2026-12-24, see section 4)
+python scripts/build.py                # rebuild index.html from data/
+python scripts/collect.py              # PubMed collection + translation (needs internet, overwrites data/)
 ```
 
-- You can also skip collection and run only `build.py` against the existing `data/research.json`.
-- To refresh immediately: GitHub **Actions tab → Sauna Science Hub — Daily Update → Run workflow**
+Python 3 is all you need (the workflow uses 3.11); no external packages or API keys. The tests and the build were run on 2026-12-24 with Python 3.12; collection was checked through the GitHub Actions run history.
 
-## File Structure
+## More
 
-```
-sauna-science-hub/
-├─ .github/workflows/daily.yml   # Daily automated collection · build · deploy
-├─ scripts/
-│  ├─ collect.py                 # PubMed collection + evidence/topic classification + Korean translation (cached)
-│  ├─ grades.py                  # Evidence tiers and the tier bar
-│  ├─ answers.py                 # Answers → HTML, citation refresh
-│  └─ build.py                   # Static site generator
-├─ tests/
-│  ├─ test_collect.py            # Relevance filter, retry and keep-on-empty tests
-│  └─ test_answers.py            # Checks answers against the abstracts; design-guess tests
-├─ data/
-│  ├─ answers.json               # Answers by question (edited by hand)
-│  ├─ research.json              # Collected paper metadata
-│  └─ translations.json          # Translation cache
-├─ index.html                    # Build output (auto-generated)
-├─ og.png                        # Link preview image
-└─ README.md
-```
+| Document | Contents |
+|---|---|
+| [Full&nbsp;project&nbsp;notes](docs/프로젝트_기록.md) | The entire previous README (feature table · how it works · tech-choice Q&A · file layout · lessons learned, in Korean) |
+| [Editing&nbsp;the&nbsp;answers](docs/프로젝트_기록.md#질문별-답-고치기) | The steps for changing `data/answers.json`; the section that file's header note points to (in Korean) |
+| [Tech-choice&nbsp;Q&A](docs/프로젝트_기록.md#왜-이렇게-만들었나--기술-선택-qa) | Why a static site · GitHub Actions · PubMed · keyless translation · the standard library (in Korean) |
+| [How&nbsp;it&nbsp;was&nbsp;put&nbsp;together](https://moriochoradio.github.io/sauna-science-hub/#how) | The method and tier criteria as written on the site (in Korean) |
 
-## Lessons Learned
-
-- **Taming external dependencies with a cache** — accumulating translations in a file cache, and migrating the translations already in `research.json` into that cache, lets the pipeline run reliably every day while staying under the free API's rate limit. Cache writes go through a temp file + `os.replace` so they're atomic, preventing file corruption on mid-write failures.
-- **Ship a partial result rather than nothing on failure** — when some translations or collections fail, the pipeline falls back to showing the original text instead of dying on an exception, so the automation deploys something every day rather than being "perfect or halted".
-- **Push contention in a repo where a bot commits** — in a repo mixing scheduled bot commits with development pushes, `git pull --rebase --autostash` right before committing is essential.
-
-## Disclaimer
-
-For educational and informational purposes; not a substitute for medical advice. Depending on your health,
-consult a physician before using a sauna. Translation quality is for reference only — check the original paper (PubMed link) for exact details.
+<sub>Paper data and abstracts: PubMed (U.S. National Library of Medicine) E-utilities · Korean titles and abstracts are machine translations · for information only, not medical advice</sub>
