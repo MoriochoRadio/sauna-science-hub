@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "query": "((sauna[tiab] OR saunas[tiab] OR \"sauna bathing\"[tiab] OR \"Waon therapy\"[tiab] OR \"Steam Bath\"[mh]) AND (health OR cardiovascular OR mortality OR \"clinical trial\" OR \"randomized\" OR cognition OR metabolic OR recovery OR \"blood pressure\")) NOT ((\"men who have sex with men\"[tiab] OR \"sexual minority men\"[tiab] OR gay[tiab] OR bisexual[tiab] OR \"sex-on-premises\"[tiab] OR chemsex[tiab] OR \"sexually transmitted\"[tiab] OR \"weight cutting\"[tiab] OR \"weight cut\"[tiab] OR \"rapid weight loss\"[tiab] OR \"rapid weight reduction\"[tiab] OR \"SAUNA model\"[tiab] OR \"SAUNA-induced\"[tiab]) NOT (sauna[ti] OR saunas[ti]))",
   "count": 90,
   "clinical_count": 6,
@@ -191,6 +191,34 @@
         "회복·운동",
         "정신건강",
         "통증·염증"
+      ]
+    },
+    {
+      "pmid": "43256215",
+      "title": "Hot or Cold? Deliberate and Ambient Thermal Exposure, Mortality and Healthspan in Adults.",
+      "title_ko": "",
+      "abstract": "Temperature influences human health and survival in both directions, although the strength of evidence supporting each differs considerably. Uncontrolled exposure to heat and cold is a well-established environmental cause of excess mortality, with cold accounting for much of the observed burden. Older adults appear particularly vulnerable because of declining thermoregulatory capacity and reduced cardiovascular reserve. In parallel, deliberate thermal practices such as sauna bathing, hot-water immersion and cold-water immersion are increasingly promoted as strategies to improve health and longevity, often ahead of the supporting evidence. This narrative review examines the human evidence on deliberate and ambient thermal exposure in relation to mortality, cardiovascular and metabolic outcomes and validated intermediate markers. Studies were selected purposively, and the strength of evidence for each exposure-outcome pair was rated against explicit criteria adapted from the Grading of Recommendations Assessment, Development and Evaluation (GRADE) framework. Protecting older adults and other vulnerable groups from environmental temperature extremes is supported by consistent large-scale evidence and remains the priority. The association between frequent sauna bathing and lower mortality derives largely from a single Finnish cohort and does not establish causation. Regular sauna bathing may be a reasonable adjunct to established health behaviours such as exercise, diet and adequate sleep in appropriately selected adults. In contrast, cold exposure should not currently be promoted as a longevity intervention. Randomised trials incorporating clinical endpoints, together with prospective sauna studies in more diverse populations, are needed before deliberate heat exposure can be recommended as an independent strategy to extend healthy lifespan.",
+      "abstract_ko": "",
+      "journal": "Cureus",
+      "year": "2026",
+      "volume": "18",
+      "issue": "11",
+      "pages": "e120433",
+      "authors": [
+        "Afzul Amir",
+        "Khan Ameer A",
+        "Ghani Aisha",
+        "Khan Munir"
+      ],
+      "doi": "10.7759/cureus.120433",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43256215/",
+      "evidence": "리뷰",
+      "is_clinical": false,
+      "categories": [
+        "심혈관",
+        "사망률·수명",
+        "대사·체중",
+        "회복·운동"
       ]
     },
     {
@@ -2346,32 +2374,6 @@
       "categories": [
         "심혈관",
         "사망률·수명"
-      ]
-    },
-    {
-      "pmid": "38271083",
-      "title": "The vascular response to acute sauna heating is similar in young and middle-aged adults.",
-      "title_ko": "급성 사우나 가열에 대한 혈관 반응은 청년 및 중년 성인에서 유사합니다.",
-      "abstract": "Sauna has been linked to a reduction of cardiovascular disease risk and is a promising nonpharmacological treatment for populations at risk of cardiovascular disease. This study examined the vascular response to an acute bout of sauna heating in young and middle-aged individuals. Ten young (25 ± 4 yr, 6 males and 4 females) and eight middle-aged adults (56 ± 4 yr, 4 males and 4 females) underwent 40 min of sauna exposure at 80°C. Esophageal and intramuscular temperatures, brachial and superficial femoral artery blood flow, artery diameter, and shear rates were recorded at baseline and following heat exposure. Brachial artery flow-mediated dilation (FMD) was measured at baseline and following 90 min of recovery. Esophageal and muscle temperatures increased similarly in the young and middle-aged adults by 1.5 ± 0.53 and 1.95 ± 0.70°C, respectively (P < 0.05). The shear rate increased by 170-200% (P < 0.001), while blood flow increased by 180-390% (P < 0.001) in the superficial femoral and brachial arteries, respectively, and did not differ between age groups (P = 0.190-0.899). Systolic blood pressure was reduced from 135 ± 17 to 122 ± 20 mmHg (P = 0.017) in middle-aged participants. These data indicate that young and middle-aged adults have similar vascular responses to acute sauna heating.NEW & NOTEWORTHY Sauna therapy has been shown to improve cardiovascular health and function in older adults and individuals with cardiovascular disease risk factors. Specifically, improvements in vascular function have been reported and have been attributed to the increased hemodynamic stimuli on the vasculature associated with thermal stress. The present study quantified this hemodynamic response to a sauna protocol associated with improved cardiovascular health across the lifespan. Our data show that middle-aged adults have the same shear rate and blood flow response to sauna as young adults.",
-      "abstract_ko": "사우나는 심혈관 질환 위험 감소와 관련이 있으며 심혈관 질환 위험이 있는 사람들을 위한 유망한 비약리학적 치료법입니다. 이 연구는 청년 및 중년 개인의 급성 사우나 가열에 대한 혈관 반응을 조사했습니다. 청소년 10명(25 ± 4세, 남성 6명, 여성 4명)과 중년 성인 8명(56 ± 4세, 남성 4명, 여성 4명)이 80°C에서 40분간 사우나에 노출되었습니다. 식도 및 근육내 온도, 상완 및 표면 대퇴 동맥 혈류, 동맥 직경 및 전단 속도를 기준선 및 열 노출 후 기록했습니다. 상완 동맥 흐름 매개 확장(FMD)은 기준선과 회복 90분 후에 측정되었습니다. 식도와 근육 온도는 젊은 성인과 중년 성인에서 각각 1.5 ± 0.53 및 1.95 ± 0.70°C만큼 비슷하게 증가했습니다(P < 0.05). 전단율은 표재대퇴동맥과 상완동맥에서 각각 170~200%(P<0.001) 증가한 반면, 혈류량은 180~390%(P<0.001) 증가했으며, 연령군간 차이는 없었다(P=0.190~0.899). 중년 참가자의 수축기 혈압은 135 ± 17에서 122 ± 20 mmHg(P = 0.017)로 감소했습니다. 이 데이터는 청년과 중년 성인이 급성 사우나 가열에 유사한 혈관 반응을 보인다는 것을 나타냅니다. 신규 및 참고 사항 사우나 요법은 노인과 심혈관 질환 위험 요인이 있는 개인의 심혈관 건강과 기능을 향상시키는 것으로 나타났습니다. 특히, 혈관 기능의 개선이 보고되었으며 이는 열 스트레스와 관련된 혈관계의 혈역학적 자극 증가에 기인합니다. 본 연구는 수명 전반에 걸쳐 심혈관 건강 개선과 관련된 사우나 프로토콜에 대한 혈역학적 반응을 정량화했습니다. 우리 데이터에 따르면 중년 성인은 젊은 성인과 사우나에 대한 전단 속도 및 혈류 반응이 동일합니다.",
-      "journal": "Journal of applied physiology (Bethesda, Md. : 1985)",
-      "year": "2024",
-      "volume": "136",
-      "issue": "3",
-      "pages": "573-582",
-      "authors": [
-        "Leach Olivia K",
-        "Strong Kaitlyn",
-        "Mack Gary W",
-        "Gifford Jayson R"
-      ],
-      "doi": "10.1152/japplphysiol.00287.2023",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/38271083/",
-      "evidence": "원저(유형 미표기)",
-      "is_clinical": false,
-      "categories": [
-        "심혈관",
-        "회복·운동"
       ]
     },
     {
