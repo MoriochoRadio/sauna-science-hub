@@ -136,4 +136,4 @@ Python 3 is all you need (the workflow uses 3.11); no external packages or API k
 | [Tech-choice&nbsp;Q&A](docs/프로젝트_기록.md#왜-이렇게-만들었나--기술-선택-qa) | Why a static site · GitHub Actions · PubMed · keyless translation · the standard library (in Korean) |
 | [How&nbsp;it&nbsp;was&nbsp;put&nbsp;together](https://moriochoradio.github.io/sauna-science-hub/#how) | The method and tier criteria as written on the site (in Korean) |
 
-<sub>Paper data and abstracts: PubMed (U.S. National Library of Medicine) E-utilities · Korean titles and abstracts are machine translations · for information only, not medical advice</sub>
+<sub>Paper data and abstracts: PubMed (U.S. National Library of Medicine) E-utilities · Korean titles and abstracts are machine translations · for information only, not medical advice · code under the [MIT License](LICENSE) · [third-party terms](THIRD_PARTY_NOTICES.md)</sub>

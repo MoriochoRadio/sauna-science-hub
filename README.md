@@ -136,4 +136,4 @@ Python 3만 있으면 되고(워크플로는 3.11), 외부 패키지와 API 키�
 | [기술&nbsp;선택&nbsp;Q&A](docs/프로젝트_기록.md#왜-이렇게-만들었나--기술-선택-qa) | 정적 사이트 · GitHub Actions · PubMed · 키 없는 번역 · 표준 라이브러리를 고른 이유 |
 | [정리한&nbsp;방법](https://moriochoradio.github.io/sauna-science-hub/#how) | 사이트에 적어 둔 답 정리 방법과 등급 기준 |
 
-<sub>논문 정보와 초록: PubMed(미국 국립의학도서관) E-utilities · 한국어 제목과 초록은 기계번역 · 정보 제공이 목적이며 의학적 조언이 아님</sub>
+<sub>논문 정보와 초록: PubMed(미국 국립의학도서관) E-utilities · 한국어 제목과 초록은 기계번역 · 정보 제공이 목적이며 의학적 조언이 아님 · 코드 [MIT License](LICENSE) · [가져온 자료의 조건](THIRD_PARTY_NOTICES.md)</sub>
